@@ -65,6 +65,8 @@ Der VAEBI-Editor hält fest, **wer bei welcher Aufgabe welche Rolle hat** – wi
 2. Doppelklick – sie öffnet sich im Browser (Chrome, Edge, Firefox, Safari …). Kein Server, keine Installation, keine Internetverbindung nötig.
 3. Eine vorhandene Matrix über **Import** laden oder mit **„Neuer Themenbereich“** und **„Rolle hinzufügen“** eine neue beginnen.
 
+**Verknüpfung unter Windows mit eigenem Symbol:** [`docs/vaebi-editor.ico`](docs/vaebi-editor.ico) herunterladen und dauerhaft ablegen, z. B. neben `vaebi-editor.html` (die Verknüpfung merkt sich den Pfad). Dann Rechtsklick auf `vaebi-editor.html` › **Verknüpfung erstellen**, Rechtsklick auf die Verknüpfung › **Eigenschaften** › **Anderes Symbol…** › **Durchsuchen…** › `vaebi-editor.ico` wählen.
+
 **Zum Ausprobieren:** das erfundene Beispiel [`beispiele/website-relaunch.json`](beispiele/website-relaunch.json) (Website-Relaunch einer Musterfirma: 7 Rollen, 6 Themenbereiche, 37 Aufgaben) herunterladen und über **Import** laden. Daraus stammen auch die Screenshots oben.
 
 > [!IMPORTANT]

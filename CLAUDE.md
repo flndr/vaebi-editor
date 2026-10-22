@@ -110,6 +110,7 @@ npm run build:single   # dist-single/vaebi-editor.html (Einzeldatei, läuft übe
 - **Repository:** privat auf GitHub, `flndr/vaebi-editor`, Zweig `main`.
 - **Releases:** Jeder Push auf `main` startet `.github/workflows/release.yml`: `npm ci`, typecheck, lint, test, `build:single`, dann ein Release „Build N“ mit `vaebi-editor.html` als einziger Datei und den Commit-Nachrichten des Pushs. Schlägt ein Schritt fehl, gibt es kein Release.
 - **Name:** „VAEBI-Editor“ steht nur in `src/lib/app-name.ts` (plus `index.html`, Einzeldateiname in `vite.config.ts`, `package.json`). Die `localStorage`-Schlüssel `raci-editor/…` nie umbenennen – sonst sind gespeicherte Daten der Nutzer weg.
+- **Windows-Symbol** `docs/vaebi-editor.ico` (16–256 px) ist aus `src/assets/app-icon.svg` erzeugt: mit Chromium im hellen Farbschema je Größe als PNG gerendert (ImageMagick versteht die `oklch`-Farben nicht), dann mit `magick … vaebi-editor.ico` zusammengefügt. Bei einem geänderten App-Symbol neu erzeugen.
 - **README-Bilder** liegen in `docs/screenshots/` (aufgenommen mit `beispiele/website-relaunch.json`, nie mit Nutzerdaten); bei sichtbaren Änderungen neu aufnehmen.
 
 ## Fallstricke
