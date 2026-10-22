@@ -100,7 +100,8 @@ export const CELL_OPTIONS: { single: CellOption[]; combinations: CellOption[]; n
     { key: 'A+E', value: 'A', decision: true, label: COMBINATIONS[2]!.title },
     { key: 'V/A+E', value: 'V/A', decision: true, label: COMBINATIONS[3]!.title },
   ],
-  none: { key: 'none', value: '', decision: false, label: RACI_LABELS[''] },
+  // Listed under "Zuordnung" right after I, so the short label suffices (screen readers keep "Keine Zuordnung").
+  none: { key: 'none', value: '', decision: false, label: 'Keine' },
 }
 
 /**

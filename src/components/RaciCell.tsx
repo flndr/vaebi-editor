@@ -187,11 +187,11 @@ export const RaciCell = memo(function RaciCell({
           {CELL_OPTIONS.single.map((option) => (
             <OptionItem key={option.key} option={option} />
           ))}
+          <OptionItem option={CELL_OPTIONS.none} />
           <DropdownMenuLabel>Kombinationen</DropdownMenuLabel>
           {CELL_OPTIONS.combinations.map((option) => (
             <OptionItem key={option.key} option={option} />
           ))}
-          <OptionItem option={CELL_OPTIONS.none} />
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuCheckboxItem checked={decision} onCheckedChange={onToggleDecision}>

@@ -211,7 +211,7 @@ describe('App', { timeout: 30_000 }, () => {
   it('changes and clears cells and keeps them after a reload', async () => {
     const { user, unmount } = setup()
     await chooseCell(user, anchorCell('MK'), /^I\s*Information$/)
-    await chooseCell(user, anchorCell('DSB'), /Keine Zuordnung/)
+    await chooseCell(user, anchorCell('DSB'), /^Keine$/)
     expect(storedDocument().sections[0].tasks[0].assignments).toMatchObject({ MK: 'I', DSB: '' })
 
     unmount()
@@ -280,8 +280,8 @@ describe('App', { timeout: 30_000 }, () => {
     await user.click(chip())
     expect(rows()).toHaveLength(TOTAL)
 
-    await chooseCell(user, anchorCell('GF'), /Keine Zuordnung/)
-    await chooseCell(user, anchorCell('PL'), /Keine Zuordnung/)
+    await chooseCell(user, anchorCell('GF'), /^Keine$/)
+    await chooseCell(user, anchorCell('PL'), /^Keine$/)
     expect(row('RACI-01-001').getByRole('img', { name: /^Keine ergebnisverantwortliche Rolle \(V\) zugeordnet/ })).toBeInTheDocument()
 
     // V/A alone fulfils both rules.
@@ -654,11 +654,11 @@ describe('letters V, A, E, B, I', { timeout: 30_000 }, () => {
       'AAusführung',
       'BBeratung',
       'IInformation',
+      '–Keine',
       'VAVerantwortet und führt aus',
       'VEVerantwortet und entscheidet',
       'AEFührt aus und entscheidet',
       'VAEVerantwortet, führt aus und entscheidet',
-      '–Keine Zuordnung',
     ])
     expect(menu.getByRole('menuitemradio', { name: /^V\s*Ergebnisverantwortung$/ })).toHaveAttribute('aria-checked', 'true')
 
