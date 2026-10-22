@@ -57,7 +57,11 @@ function renderInline(parts: readonly DocInline[]): ReactNode {
   })
 }
 
-export function ConfluencePreview({ page }: { page: DocPage }) {
+/**
+ * The page as Confluence shows it. `bare` drops the sheet frame (for printing); headings then stay
+ * with the table below them and tables are not split across pages.
+ */
+export function ConfluencePreview({ page, bare = false }: { page: DocPage; bare?: boolean }) {
   // Headings get ids in document order, so the table of contents (level 2 only) can link to them.
   const headings: { level: 2 | 3; text: string; id: string }[] = []
   const collect = (blocks: readonly DocBlock[]) => {
@@ -75,11 +79,11 @@ export function ConfluencePreview({ page }: { page: DocPage }) {
         case 'heading': {
           const id = headingId(headingIndex++)
           return block.level === 2 ? (
-            <h2 key={index} id={id} className="mt-9 mb-2 text-[20px] leading-7 font-medium tracking-[-0.008em] first:mt-0">
+            <h2 key={index} id={id} className="mt-9 mb-2 text-[20px] leading-7 font-medium tracking-[-0.008em] break-after-avoid first:mt-0">
               {block.text}
             </h2>
           ) : (
-            <h3 key={index} id={id} className="mt-6 mb-1.5 text-[16px] leading-6 font-semibold">
+            <h3 key={index} id={id} className="mt-6 mb-1.5 text-[16px] leading-6 font-semibold break-after-avoid">
               {block.text}
             </h3>
           )
@@ -92,7 +96,7 @@ export function ConfluencePreview({ page }: { page: DocPage }) {
           )
         case 'table':
           return (
-            <div key={index} className="my-3 overflow-x-auto">
+            <div key={index} className="my-3 overflow-x-auto break-inside-avoid print:overflow-visible">
               <table className="w-full border-collapse text-[14px] leading-6">
                 {block.header && (
                   <thead>
@@ -157,7 +161,11 @@ export function ConfluencePreview({ page }: { page: DocPage }) {
   return (
     <article
       aria-label={`Vorschau: ${page.title}`}
-      className="mx-auto max-w-[1100px] rounded-md bg-white px-10 py-8 text-[15px] leading-6 text-[#172B4D] shadow-sm ring-1 ring-black/5"
+      className={cn(
+        'bg-white text-[15px] leading-6 text-[#172B4D]',
+        // Bare: one pixel of room, so the outer table borders (half outside the table) are not cut off.
+        bare ? 'px-px' : 'mx-auto max-w-[1100px] rounded-md px-10 py-8 shadow-sm ring-1 ring-black/5',
+      )}
       style={{ fontFamily: CONFLUENCE_FONT }}
     >
       <h1 className="mb-6 text-[28px] leading-8 font-medium tracking-[-0.01em]">{page.title}</h1>

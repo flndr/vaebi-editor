@@ -42,6 +42,8 @@ Der VAEBI-Editor hält fest, **wer bei welcher Aufgabe welche Rolle hat** – wi
 - **Prüfen** – jede Aufgabe braucht genau ein V und mindestens ein A; Lücken sind sofort sichtbar, in der Tabelle wie in der Seitenleiste.
 - **Filtern und suchen** – nach Status, Verantwortung, Entscheidung, Volltext oder Nummer.
 - **Feste Nummern** – jede Aufgabe hat eine Nummer wie *1.2*, die beim Sortieren und Verschieben bleibt; auf Wunsch neu vergeben.
+- **Versionen vergleichen** – was hat sich seit dem letzten Export geändert? In Sätzen, die jeder versteht: „Marketing führt jetzt aus (vorher: berät)“.
+- **Drucken / PDF** – die Matrix im Querformat und/oder je Aufgabe ein Block, farbig.
 - **Rollen im Blick** – Übersicht aller Rollen mit ihrer Verteilung und eine eigene Seite je Rolle mit ihren Aufgaben.
 - **Für Confluence dokumentieren** – eine fertige Seite je Aufgabe mit „Entscheidet · Verantwortet · Führt aus · Berät · Wird informiert“, als Vorschau und als Wiki-Markup zum Kopieren.
 - **Privat und offline** – alles bleibt im Browser; Austausch und Sicherung als JSON-Datei. Hell und dunkel.
@@ -83,6 +85,7 @@ Der VAEBI-Editor hält fest, **wer bei welcher Aufgabe welche Rolle hat** – wi
 - **Themenbereiche** – Menü ⋮ am Eintrag in der Seitenleiste (erscheint beim Überfahren): bearbeiten (Titel, Symbol), nach oben/unten, löschen. Enthaltene Aufgaben werden dabei wahlweise in einen anderen Themenbereich verschoben oder mitgelöscht; „Rückgängig“ ist möglich.
 - **Dokumenteinstellungen** – Stift neben dem Titel oder Menü ⋯: Titel, Version, Status sowie die wählbaren **Aufgabenstatus** (umbenennen, ergänzen, entfernen, sortieren, Standardstatus für neue Aufgaben). Umbenannte Status werden in allen Aufgaben übernommen; Aufgaben mit entferntem Status erhalten den Standardstatus.
 - **Neue leere Matrix** – Menü ⋯; ersetzt nach Bestätigung den gesamten Inhalt.
+- **Welche Version?** – die letzte Zeile im Menü ⋯ nennt den Build, z. B. „VAEBI-Editor · Build 12 vom 22.10.2026“ (lokal entwickelt: „Entwicklungsstand“). Die Nummer ist die des GitHub-Releases.
 - **Nummern** – jede Aufgabe hat eine feste Nummer wie **1.2** (Themenbereich 1, Aufgabe 2), jeder Themenbereich eine wie **1**. Sie stehen vor der Bezeichnung, im Detailbereich, auf der Rollenseite und in den Confluence-Überschriften; die Suche findet „1.2“. Die Nummern sind Namen, keine Positionen: Sortieren, Umbenennen und Verschieben ändern sie nicht, gelöschte Nummern werden nicht neu vergeben. Wer wieder fortlaufende Nummern möchte, wählt **Menü ⋯ › „Nummern neu vergeben…“** – nach Bestätigung (mit Anzahl der Änderungen und dem Hinweis, dass alte Verweise dann nicht mehr passen) wird alles in der aktuellen Reihenfolge neu nummeriert; „Rückgängig“ ist möglich.
 
 **Aufgaben und Zuordnungen**
@@ -123,6 +126,8 @@ Der VAEBI-Editor hält fest, **wer bei welcher Aufgabe welche Rolle hat** – wi
 - **Duplizieren / Löschen** – über das Zeilenmenü oder den Detailbereich; das letzte Löschen kann rückgängig gemacht werden.
 - **Import** – JSON-Datei wählen. Ältere Dateien mit den Kürzeln A, R, C werden umgestellt (siehe unten); der Bestätigungsdialog weist darauf hin. Ungültige Dateien werden mit nachvollziehbaren Fehlermeldungen abgelehnt, ohne vorhandene Daten zu verändern. Gültige Dateien ersetzen nach Bestätigung den gesamten Datenbestand. Die Zeichenkodierung wird erkannt – UTF-8 (mit oder ohne BOM), UTF-16 (z. B. aus Windows PowerShell 5) und ANSI/Windows-1252 –, Windows-Zeilenenden sind kein Problem. Der Export ist immer UTF-8.
 - **Export** – lädt den vollständigen Datenbestand (unabhängig von Suche/Filter) als `<titel>-JJJJ-MM-TT.json` herunter.
+- **Versionen vergleichen** – Menü ⋯ › „Versionen vergleichen…“. Oben „Vorher → Nachher“: der aktuelle Stand, einer der letzten 10 Exporte oder Importe (die App merkt sie sich in diesem Browser, nicht in der Datei) oder eine beliebige Datei. Darunter in einfachen Sätzen, was sich geändert hat – z. B. „Marketing führt jetzt aus (vorher: berät)“, „Entscheidet jetzt: Datenschutz (vorher: Geschäftsführung)“, „Status: Entwurf → Beschlossen“, neue und gelöschte Aufgaben, Rollen und Themenbereiche. Aufgaben werden über ihre festen Nummern zugeordnet, nach „Nummern neu vergeben…“ über ihre Bezeichnung. „Drucken“ gibt den Vergleich aus.
+- **Drucken / PDF** – Menü ⋯ › „Drucken / PDF…“: die Matrix als Tabelle (Querformat, Kopfzeile auf jeder Seite, farbige Kürzel) und/oder je Aufgabe ein Block wie auf der Confluence-Seite (Hochformat). Folgt dem gewählten Themenbereich; im Druckfenster des Browsers lässt sich „Als PDF speichern“ wählen. Gedruckt wird immer hell.
 - **Hell/Dunkel** – folgt standardmäßig dem Betriebssystem. Der Schalter ☾/☀ oben rechts wechselt zur jeweils anderen Darstellung und merkt sich das im Browser; wer zurück zur System-Darstellung schaltet, folgt wieder automatisch dem Betriebssystem.
 
 Beim Start werden gültige Daten aus dem `localStorage` geladen (Schlüssel `raci-editor/v1`), sonst beginnt der Editor mit einer leeren Matrix. Gespeicherte Daten mit den früheren Kürzeln werden einmalig umgestellt und sofort im neuen Format gespeichert; ein Hinweis „Kürzel auf V, A, B umgestellt“ erscheint.
@@ -227,6 +232,8 @@ src/
 │   ├── raci.validation.ts   Prüfung (genau ein V, mindestens ein A), lesbare Importfehler
 │   ├── raci.filter.ts       Suche und Filter (Status, Verantwortung, Entscheidung, Vollständigkeit)
 │   ├── raci.numbering.ts    Nummern (1.2) aus den IDs, nie doppelt vergeben, neu nummerieren
+│   ├── raci.diff.ts         Vergleich zweier Stände in einfachen Sätzen
+│   ├── raci.versions.ts     gemerkte Exporte und Importe für den Vergleich
 │   ├── raci.roles.ts        Kürzel je Rolle, Verteilung und Zählungen für Rollenübersicht und Rollenseite
 │   ├── raci.letters.ts      Texte der Kürzel, Zuordnungsregeln, Kombinationen
 │   ├── raci.docs.ts         Inhalt der Confluence-Seite (Dokumentmodell)

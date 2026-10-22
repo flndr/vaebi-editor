@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '@/features/raci/raci.storage'
 import { ANCHOR_TASK, SAMPLE, SAMPLE_TEXT, SAMPLE_V1_TEXT } from '@/test/fixtures'
 import { App } from './App'
@@ -1150,5 +1150,121 @@ describe('task numbers', { timeout: 30_000 }, () => {
     expect(ids(1).at(-1)).toBe('RACI-01-001')
     expect(ids(0)[0]).toBe('RACI-01-002')
     expect(panel().getByText('1.1')).toBeInTheDocument()
+  })
+})
+
+describe('versions, comparison and printing', { timeout: 30_000 }, () => {
+  const openMenuItem = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen' }))
+    await user.click(await screen.findByRole('menuitem', { name }))
+  }
+
+  beforeEach(() => {
+    // jsdom cannot download; the export only needs these to exist.
+    Object.assign(URL, { createObjectURL: () => 'blob:export', revokeObjectURL: () => {} })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  it('shows the build in the menu ⋯ next to comparing and printing', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: 'Weitere Aktionen' }))
+    const menu = within(await screen.findByRole('menu'))
+    expect(menu.getByText('VAEBI-Editor · Entwicklungsstand')).toBeInTheDocument()
+    expect(menu.getByRole('menuitem', { name: 'Versionen vergleichen…' })).toBeInTheDocument()
+    expect(menu.getByRole('menuitem', { name: 'Drucken / PDF…' })).toBeInTheDocument()
+  })
+
+  it('remembers an export and tells what changed since, in sentences', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: 'Export' }))
+    expect(JSON.parse(localStorage.getItem('raci-editor/versions')!)).toHaveLength(1)
+
+    await chooseCell(user, anchorCell('MK'), /^I\s*Information$/)
+    await openMenuItem(user, 'Versionen vergleichen…')
+    expect(screen.getByRole('heading', { level: 2, name: 'Versionen vergleichen' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Vorher' })).toHaveTextContent(/^Export vom/)
+    expect(screen.getByRole('combobox', { name: 'Nachher' })).toHaveTextContent('Aktueller Stand')
+    expect(screen.getByTestId('compare-summary')).toHaveTextContent('1 Unterschied · Aufgaben: 1 geändert')
+    const card = within(screen.getByRole('article', { name: `1.1 ${TASK}` }))
+    expect(card.getByText('Marketing wird jetzt informiert (vorher: berät)')).toBeInTheDocument()
+
+    // The comparison can be printed.
+    let printed = ''
+    vi.spyOn(window, 'print').mockImplementation(() => {
+      printed = document.querySelector('.print-root')?.textContent ?? ''
+      window.dispatchEvent(new Event('afterprint'))
+    })
+    await user.click(screen.getByRole('button', { name: 'Drucken' }))
+    await waitFor(() => expect(printed).toContain('Vergleich: Export vom'))
+    expect(printed).toContain('Marketing wird jetzt informiert (vorher: berät)')
+
+    // The export compared with itself.
+    await user.click(screen.getByRole('combobox', { name: 'Nachher' }))
+    await user.click(await screen.findByRole('option', { name: /^Export vom/ }))
+    expect(screen.getByText('Keine Unterschiede – beide Stände sind inhaltlich gleich.')).toBeInTheDocument()
+  })
+
+  it('compares with a chosen file: new and deleted tasks and general changes', async () => {
+    const { user } = setup()
+    await openMenuItem(user, 'Versionen vergleichen…')
+    expect(screen.getByText(/Wählen Sie bei „Vorher“ einen früheren Stand/)).toBeInTheDocument()
+
+    // An older file: without 6.6, with a task deleted since, and another version number.
+    const older = JSON.parse(SAMPLE_TEXT)
+    older.version = '0.9'
+    older.sections[5].tasks.pop()
+    older.sections[0].tasks.push({ id: 'RACI-01-099', title: 'Alte Aufgabe', assignments: { GF: 'V', PL: 'A' }, status: 'Entwurf' })
+    await user.upload(screen.getByTestId('compare-file-before'), new File([JSON.stringify(older)], 'alt.json'))
+    expect(screen.getByRole('combobox', { name: 'Vorher' })).toHaveTextContent('Datei „alt.json“')
+    expect(within(screen.getByRole('region', { name: 'Allgemein' })).getByText('Version: „0.9“ → „1.0“')).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: '6.6 Erfolg nach drei Monaten auswerten' })).toHaveTextContent('Neue Aufgabe.')
+    expect(screen.getByRole('article', { name: '1.99 Alte Aufgabe' })).toHaveTextContent(
+      'Aufgabe entfernt. Verantwortet: Geschäftsführung · Führt aus: Projektleitung',
+    )
+
+    // An invalid file is reported; the comparison stays.
+    await user.upload(screen.getByTestId('compare-file-before'), new File(['{}'], 'kaputt.json'))
+    expect(screen.getByText(/„kaputt.json“ ist keine gültige Matrix/)).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Vorher' })).toHaveTextContent('Datei „alt.json“')
+  })
+
+  it('prints the matrix and/or one block per task, always in the light theme', async () => {
+    localStorage.setItem('raci-editor/ui/theme', 'dark') // dark mode chosen in the header
+    const jobs: { text: string; theme?: string; tables: number }[] = []
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {
+      const root = document.querySelector('.print-root')!
+      jobs.push({ text: root.textContent ?? '', theme: document.documentElement.dataset.theme, tables: root.querySelectorAll('table').length })
+      window.dispatchEvent(new Event('afterprint'))
+    })
+    const { user } = setup()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    await openMenuItem(user, 'Drucken / PDF…')
+    let dialog = within(await screen.findByRole('dialog', { name: 'Drucken / als PDF speichern' }))
+    expect(dialog.getByText(/Umfang: Alle Themenbereiche/)).toBeInTheDocument()
+    await user.click(dialog.getByRole('switch', { name: 'Je Aufgabe, wie in Confluence (Hochformat)' }))
+    await user.click(dialog.getByRole('button', { name: 'Drucken…' }))
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1))
+    expect(jobs[0]).toMatchObject({ theme: 'light', tables: 1 })
+    expect(jobs[0]!.text).toContain(`1.1${TASK}`)
+    expect(jobs[0]!.text).not.toContain('Entscheidet') // no blocks per task
+    expect(document.querySelector('.print-root')).toBeNull()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+
+    // Both parts: the matrix and one table per task.
+    await openMenuItem(user, 'Drucken / PDF…')
+    dialog = within(await screen.findByRole('dialog', { name: 'Drucken / als PDF speichern' }))
+    await user.click(dialog.getByRole('switch', { name: 'Je Aufgabe, wie in Confluence (Hochformat)' }))
+    await user.click(dialog.getByRole('button', { name: 'Drucken…' }))
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(2))
+    expect(jobs[1]!.text).toContain('Entscheidet')
+    expect(jobs[1]!.tables).toBeGreaterThan(TOTAL)
+
+    // Nothing chosen: nothing to print.
+    await openMenuItem(user, 'Drucken / PDF…')
+    dialog = within(await screen.findByRole('dialog', { name: 'Drucken / als PDF speichern' }))
+    await user.click(dialog.getByRole('switch', { name: 'Matrix als Tabelle (Querformat)' }))
+    await user.click(dialog.getByRole('switch', { name: 'Je Aufgabe, wie in Confluence (Hochformat)' }))
+    expect(dialog.getByRole('button', { name: 'Drucken…' })).toBeDisabled()
   })
 })

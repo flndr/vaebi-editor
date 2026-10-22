@@ -31,6 +31,7 @@ import {
 import { LETTER_CHANGES } from '@/features/raci/raci.migrate'
 import type { RaciDocument } from '@/features/raci/raci.types'
 import { allTasks } from '@/features/raci/raci.validation'
+import { rememberVersion } from '@/features/raci/raci.versions'
 
 const MAX_ERRORS_SHOWN = 20
 
@@ -63,7 +64,10 @@ export function ImportExportActions({ getDocument, onImport }: ImportExportActio
   const handleExport = () => {
     const doc = getDocument()
     const fileName = exportFileName(doc.title)
-    downloadJson(fileName, serializeDocument(doc))
+    const text = serializeDocument(doc)
+    downloadJson(fileName, text)
+    // Remembered in this browser, to compare with later ("Versionen vergleichen").
+    rememberVersion({ kind: 'export', fileName, title: doc.title, text })
     toast.success('Export erstellt', { description: fileName })
   }
 
@@ -116,7 +120,15 @@ export function ImportExportActions({ getDocument, onImport }: ImportExportActio
             <AlertDialogCancel>Abbrechen</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                if (pending) onImport(pending.doc)
+                if (pending) {
+                  rememberVersion({
+                    kind: 'import',
+                    fileName: pending.fileName,
+                    title: pending.doc.title,
+                    text: serializeDocument(pending.doc),
+                  })
+                  onImport(pending.doc)
+                }
                 setPending(null)
               }}
             >

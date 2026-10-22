@@ -24,6 +24,7 @@ npm run build:single   # dist-single/vaebi-editor.html (Einzeldatei, läuft übe
   - `raci.storage` (localStorage, ältere Schlüssel), `raci.operations` (Aufgaben, Zellen, E), `raci.structure` (Rollen, Themenbereiche, Dokumentdaten, Status)
   - `raci.validation` (Prüfung, lesbare Importfehler), `raci.filter` (Suche, Filter, Zähler), `raci.roles` (Kürzel je Rolle, Verteilung), `raci.workflow`, `raci.empty`
   - `raci.numbering` (angezeigte Nummern „1.2“ aus den IDs, `numbering` gegen doppelte Vergabe, `renumber`)
+  - `raci.diff` (Vergleich zweier Stände: Zuordnung über ID, sonst eindeutige Bezeichnung bzw. Rollenname; Sätze für Nicht-Techniker in `describe…`) und `raci.versions` (letzte 10 Exporte/Importe unter `raci-editor/versions`, verdrängt nie das Autosave)
   - `raci.letters` (Texte der Kürzel, Zuordnungsregeln, Kombinationen – vom Fachbereich vorgegeben, wörtlich verwenden)
   - `raci.docs` (Inhalt der Confluence-Seite als kleines Dokumentmodell) und `raci.wiki` (daraus Confluence-Wiki-Markup, `escapeWiki` für Nutzertexte). Vorschau und Markup entstehen aus demselben Modell – Inhalte nur in `raci.docs` ändern.
 - **Operationen sind unveränderlich.** Ohne Wirkung geben sie das unveränderte Dokument selbst zurück; Tests prüfen das mit `toBe`.
@@ -31,7 +32,12 @@ npm run build:single   # dist-single/vaebi-editor.html (Einzeldatei, läuft übe
 - `src/components/raci-styles.ts` ist die **einzige Quelle** für Kürzelfarben, die Menüeinträge der Zelle (`CELL_OPTIONS`), Balkenfarben, Filterknopf-Stile, den Status-Chip (`STATUS_CHIP`, `statusStyle`) und das App-Symbol (`APP_ICON_FILLS` für `AppIcon`; das Favicon `src/assets/app-icon.svg` wiederholt Formen und Farben, `AppIcon.test.tsx` gleicht ab, `vite.config.ts` bettet es ein); die Texte (`LETTER_TEXTS`, `COMBINATIONS`, `ASSIGNMENT_RULES`) kommen aus `raci.letters` und werden hier weitergereicht. Keine Farben oder Texte doppelt definieren.
 - **Tabelle:** `RaciTable` → `RaciRow` → `RaciCell`. Dazu gehören `cell-tooltip.ts` (ein gemeinsamer Tooltip über `data-tip`), `lazy-trigger.ts` (Menüs erst beim ersten Öffnen laden) und `raci-shortcuts.ts`.
 - **Rollen:** `RolesView` (Übersicht), `RolePage` (Rollenseite), `RoleDistributionBar`, `ViewSwitch` (in der Kopfzeile).
-- **Dokumentation:** `DocsView` (Seitentitel, Kopieren, Vorschau oder Markup) und `ConfluencePreview` (Confluence-Aussehen).
+- **Dokumentation:** `DocsView` (Seitentitel, Kopieren, Vorschau oder Markup) und `ConfluencePreview` (Confluence-Aussehen; `bare` für den Druck).
+- **Vergleich und Druck:** `CompareView` (Ansicht `'compare'`, aus dem Menü ⋯, nicht im Umschalter), `PrintDialog` (Matrix/je Aufgabe) und `PrintJob`.
+  - `PrintJob` rendert in einen eigenen Container neben der App, setzt für die Dauer des Drucks `data-theme="light"` und ruft `window.print()`; `index.css` blendet beim Druck alles andere aus.
+  - Seitenformate über benannte Seiten: `[page:matrix]` (A4 quer), `[page:portrait]`.
+  - Tests ersetzen `window.print` und lesen `.print-root`.
+- **Build-Nummer:** `vite.config.ts` setzt `__APP_BUILD__` aus `VAEBI_BUILD` (vom Release-Workflow) und `__APP_BUILD_DATE__`; `appVersionText()` in `src/lib/app-name.ts`.
 
 ## Daten-Invarianten (nicht brechen)
 

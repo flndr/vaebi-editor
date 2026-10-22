@@ -32,6 +32,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build:single
+        env:
+          VAEBI_BUILD: ${{ github.run_number }}
 
       - name: Publish release
         env:

@@ -4,6 +4,8 @@ import { toast } from 'sonner'
 import { AppHeader } from '@/components/AppHeader'
 import { RaciTable } from '@/components/RaciTable'
 import type { SectionOption } from '@/components/RaciRow'
+import { CompareView } from '@/components/CompareView'
+import { PrintDialog } from '@/components/PrintDialog'
 import { RoleFilter } from '@/components/RoleFilter'
 import { RolePage } from '@/components/RolePage'
 import { RolesView } from '@/components/RolesView'
@@ -69,6 +71,7 @@ export function App() {
   const [accountableFilter, setAccountableFilter] = useState<string[]>([])
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [view, setView] = useState<MainView>('tasks')
+  const [printOpen, setPrintOpen] = useState(false)
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null)
   const [addDialogOpen, setAddDialogOpen] = useState(false)
@@ -403,6 +406,8 @@ export function App() {
           canAddTask={hasSections}
           onOpenSettings={() => openDialog({ kind: 'settings' })}
           onRenumber={() => openDialog({ kind: 'renumber' })}
+          onCompare={() => changeView('compare')}
+          onPrint={() => setPrintOpen(true)}
           onNewDocument={() => openDialog({ kind: 'newDocument' })}
           onOpenNavigation={() => setNavigationOpen(true)}
           theme={theme.effective}
@@ -427,7 +432,12 @@ export function App() {
           <main className="flex min-w-0 flex-1 flex-col p-3 lg:p-4">
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
               <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b px-5 py-4">
-                {view === 'docs' ? (
+                {view === 'compare' ? (
+                  <div className="min-w-0">
+                    <h2 className="text-xl font-semibold tracking-tight">Versionen vergleichen</h2>
+                    <p className="text-sm text-muted-foreground">Was hat sich zwischen zwei Ständen geändert?</p>
+                  </div>
+                ) : view === 'docs' ? (
                   <div className="min-w-0">
                     <h2 className="text-xl font-semibold tracking-tight">Dokumentation</h2>
                     <p className="text-sm text-muted-foreground">Confluence-Wiki-Markup · {scopeText}</p>
@@ -503,7 +513,9 @@ export function App() {
                   </ValidationSummary>
                 )}
               </div>
-              {view === 'docs' ? (
+              {view === 'compare' ? (
+                <CompareView current={doc} />
+              ) : view === 'docs' ? (
                 <DocsView doc={doc} sections={scopeSections} mode={docsMarkup ? 'markup' : 'preview'} />
               ) : view === 'roles' && selectedRole && selectedRoleStats ? (
                 <RolePage
@@ -600,6 +612,14 @@ export function App() {
           defaultSectionId={activeSectionId ?? (sections.length === 1 ? sections[0]!.id : null)}
           defaultStatus={defaultStatus}
           onCreate={handleCreate}
+        />
+
+        <PrintDialog
+          open={printOpen}
+          onOpenChange={setPrintOpen}
+          doc={doc}
+          sections={scopeSections}
+          scope={activeSection ? `Themenbereich „${activeSection.title}“` : 'Alle Themenbereiche'}
         />
 
         <StructureDialogs

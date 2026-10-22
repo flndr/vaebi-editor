@@ -44,6 +44,11 @@ function inlineFavicon(): Plugin {
 export default defineConfig(({ mode }) => {
   const singleFile = mode === 'singlefile'
   return {
+    // Build number of the release (set by the GitHub workflow) and build time, shown in the menu ⋯.
+    define: {
+      __APP_BUILD__: JSON.stringify(process.env.VAEBI_BUILD ?? ''),
+      __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    },
     plugins: [react(), tailwindcss(), inlineFavicon(), ...(singleFile ? [viteSingleFile(), renameSingleFile()] : [])],
     resolve: {
       alias: {

@@ -2,8 +2,11 @@ import { FileTextIcon, TableIcon, UsersIcon } from 'lucide-react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { SEGMENTED, SEGMENTED_ITEM } from './raci-styles'
 
-/** The views of the main area: the matrix of tasks, the overview of roles, the documentation. */
-export type MainView = 'tasks' | 'roles' | 'docs'
+/**
+ * The views of the main area: the matrix of tasks, the overview of roles, the documentation – and
+ * the comparison of two versions, which is opened from the menu ⋯ (not part of the switch).
+ */
+export type MainView = 'tasks' | 'roles' | 'docs' | 'compare'
 
 const ITEMS = [
   { value: 'tasks', label: 'Aufgaben', Icon: TableIcon },

@@ -161,3 +161,32 @@
     }
   }
 }
+
+/*
+ * Printing (PrintJob): only the print container is shown; matrix pages are landscape, the pages
+ * per task portrait. Background colours (letter badges) are printed as well.
+ */
+.print-root {
+  display: none;
+}
+
+@media print {
+  body > :not(.print-root) {
+    display: none !important;
+  }
+  .print-root {
+    display: block;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  @page matrix {
+    size: A4 landscape;
+  }
+  @page portrait {
+    size: A4 portrait;
+  }
+}

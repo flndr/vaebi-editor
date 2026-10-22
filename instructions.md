@@ -84,7 +84,7 @@ Regeln:
 
 - Links: Dokumenttitel, Status-Badge, Stift für die Dokumenteinstellungen, darunter „VAEBI-Editor · Alle Änderungen lokal gespeichert“ (bzw. Speicherfehler).
 - **Mitte: Umschalter „Aufgaben | Rollen | Dokumentation“.** Ab 1280 px exakt mittig, darunter zwischen Titel und Knöpfen. Ein erneuter Klick auf „Rollen“ führt von einer Rollenseite zurück zur Übersicht.
-- Rechts: Import, Export, primär „Zeile hinzufügen“ (ohne Themenbereich deaktiviert, mit Hinweis), Menü ⋯ (Dokumenteinstellungen…, Nummern neu vergeben…, Neue leere Matrix…), Hell/Dunkel.
+- Rechts: Import, Export, primär „Zeile hinzufügen“ (ohne Themenbereich deaktiviert, mit Hinweis), Menü ⋯ (Dokumenteinstellungen…, Nummern neu vergeben…, Versionen vergleichen…, Drucken / PDF…, Neue leere Matrix…; als letzte Zeile „VAEBI-Editor · Build N vom TT.MM.JJJJ“ bzw. lokal „Entwicklungsstand“), Hell/Dunkel.
 - Der Browser-Tab heißt „<Titel> – VAEBI-Editor“. Der Name steht an einer Stelle (`src/lib/app-name.ts`); das Dokument selbst heißt weiterhin Verantwortungsmatrix (z. B. „Neue Verantwortungsmatrix“). Die Schlüssel im `localStorage` (`raci-editor/…`) bleiben unverändert, damit vorhandene Daten weiter geladen werden.
 
 ### 5.2 Seitenleiste
@@ -159,7 +159,22 @@ Die Ansicht „Dokumentation“ erzeugt **eine Confluence-Seite** im Format **Co
 - Nutzertexte werden so maskiert, dass sie wörtlich erscheinen (keine ungewollte Formatierung, keine Emoticons wie „(i)“, Bindestriche in Wörtern bleiben lesbar).
 - Die Seite folgt dem in der Seitenleiste gewählten Themenbereich; die Suche wechselt zurück zu „Aufgaben“.
 
-### 5.7 Dialoge und Hinweise
+### 5.7 Versionen vergleichen
+
+- Eigene Seite, geöffnet über Menü ⋯ › „Versionen vergleichen…“ (nicht im Umschalter); ein Klick im Umschalter führt zurück.
+- Zwei Auswahlfelder **„Vorher → Nachher“**. Jede Seite ist der aktuelle Stand, einer der letzten Exporte oder Importe dieses Browsers oder eine gewählte Datei („Datei wählen…“; ungültige Dateien werden mit Grund gemeldet). Vorbelegt: „Vorher“ = der neueste gemerkte Stand, der sich vom aktuellen unterscheidet; „Nachher“ = aktueller Stand. Ohne gemerkte Stände erklärt ein Hinweis den Weg.
+- **Für Nicht-Techniker:** Zusammenfassung („6 Unterschiede · Aufgaben: 1 neu, 1 gelöscht, 3 geändert“), dann „Allgemein“ (Titel, Version, Status des Dokuments, Rollen, Themenbereiche) und je Themenbereich eine Karte pro geänderter Aufgabe (Nummer, Bezeichnung, „Neu“/„Gelöscht“/„Geändert“) mit Sätzen wie „Marketing führt jetzt aus (vorher: berät)“, „Entscheidet jetzt: Datenschutz (vorher: Geschäftsführung)“, „Status: Entwurf → Beschlossen“, „Verschoben von … nach …“, „Bezeichnung: „alt“ → „neu““. Zuordnungen zusätzlich als Kürzel „B → A“. Neue und gelöschte Aufgaben nennen, wer verantwortet, ausführt und entscheidet.
+- Zuordnung der Stände über die festen IDs; was keinen Partner hat, über eine eindeutige Bezeichnung bzw. einen eindeutigen Rollennamen (nach „Nummern neu vergeben…“ oder geändertem Kürzel). Die Reihenfolge allein gilt nicht als Änderung.
+- „Drucken“ gibt den Vergleich als Seite aus.
+
+### 5.8 Drucken / PDF
+
+- Menü ⋯ › „Drucken / PDF…“ öffnet einen Dialog: **„Matrix als Tabelle (Querformat)“** und/oder **„Je Aufgabe, wie in Confluence (Hochformat)“**; der Umfang folgt dem gewählten Themenbereich. „Drucken…“ öffnet das Druckfenster des Browsers (dort auch „Als PDF speichern“).
+- Matrix: Titel, Version, Status, Stand und Umfang; Tabelle mit Nummer, Aufgabe (mit Ergebnis) und den Kürzeln **farbig** wie in der App; der Tabellenkopf wiederholt sich auf jeder Seite; am Ende Legende und Rollen.
+- Je Aufgabe: Inhalt der Confluence-Seite (Abschnitt 5.6) ohne Seitenrahmen; Überschriften bleiben bei ihrer Tabelle, Tabellen werden nicht geteilt.
+- Gedruckt wird immer hell, auch im Dunkelmodus; Hintergrundfarben werden mitgedruckt. Papier: A4.
+
+### 5.9 Dialoge und Hinweise
 
 - **Dokumenteinstellungen:** Titel, Version, Status sowie die Aufgabenstatus (umbenennen, ergänzen, entfernen, sortieren, Standardstatus). Umbenannte Status werden übernommen; Aufgaben mit entferntem Status erhalten den Standardstatus.
 - **Neue leere Matrix** ersetzt nach Bestätigung den gesamten Inhalt.
@@ -196,11 +211,14 @@ Die Ansicht „Dokumentation“ erzeugt **eine Confluence-Seite** im Format **Co
 - Formatiertes JSON in UTF-8; Dateiname `<titel>-JJJJ-MM-TT.json` (Umlaute umschrieben, ohne Titel `verantwortungsmatrix-…`).
 - Funktioniert auch bei unvollständigen Zuordnungen. Download mit Browser-Standardfunktionen.
 
+Jeder Export und jeder bestätigte Import wird zusätzlich **in diesem Browser gemerkt** (für „Versionen vergleichen“), nicht in der Datei.
+
 ## 9. Lokale Speicherung
 
 - Autosave nach jeder Änderung unter `raci-editor/v1`; Anzeige „Alle Änderungen lokal gespeichert“ bzw. ein verständlicher Fehler (z. B. Speicher voll oder nicht verfügbar).
 - Beim Start werden gültige Daten geladen, sonst beginnt eine leere Matrix (ungültige Daten mit Hinweis).
 - Gespeicherte Daten mit den früheren Kürzeln werden umgestellt, sofort im neuen Format zurückgeschrieben und mit dem Hinweis „Kürzel auf V, A, B umgestellt“ gemeldet.
+- Gemerkte Stände für den Vergleich unter `raci-editor/versions`: die letzten 10 Exporte und Importe (vollständiger Dateitext, Zeitpunkt, Dateiname). Gleicher Inhalt wie der neueste Eintrag ersetzt diesen; wird der Speicher knapp, fallen die ältesten weg, damit das Autosave nie leidet.
 - UI-Einstellungen je Browser unter `raci-editor/ui/…`: `theme`, `sidebar-collapsed`, `legend-open`, `compact-rows`, `collapsed-sections`, `docs-markup`.
 
 ## 10. Design
@@ -226,6 +244,9 @@ src/
 │   ├── raci-styles.ts       Farben, Kürzeltexte, Kombinationen, Menüeinträge
 │   ├── raci-shortcuts.ts    Tastenkürzel für Zellen
 │   ├── cell-tooltip.ts      gemeinsamer Tooltip aller Zellen
+│   ├── CompareView.tsx      Versionen vergleichen
+│   ├── PrintDialog.tsx      Drucken / PDF (Matrix, je Aufgabe)
+│   ├── PrintJob.tsx         druckt Inhalte außerhalb der App, immer hell
 │   └── ui/                  shadcn/ui-Basiskomponenten
 ├── features/raci/           Datenmodell und Logik ohne React
 │   ├── raci.types.ts        Typen, Werte, Bezeichnungen
@@ -243,6 +264,8 @@ src/
 │   ├── raci.wiki.ts         Confluence-Wiki-Markup, Maskierung
 │   ├── raci.workflow.ts     Aufgabenstatus
 │   ├── raci.numbering.ts    Nummern aus IDs, nie doppelt vergeben, neu nummerieren
+│   ├── raci.diff.ts         Vergleich zweier Stände, Sätze für Nicht-Techniker
+│   ├── raci.versions.ts     gemerkte Exporte und Importe (localStorage)
 │   └── raci.empty.ts        leere Matrix
 ├── hooks/                   Medienabfragen, Hell/Dunkel, gemerkte UI-Einstellungen
 └── test/                    Test-Setup und Testdaten

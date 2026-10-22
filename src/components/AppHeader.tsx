@@ -2,21 +2,24 @@ import {
   CircleAlertIcon,
   CircleCheckIcon,
   FilePlusIcon,
+  GitCompareArrowsIcon,
   ListOrderedIcon,
   MenuIcon,
   MoreHorizontalIcon,
   PencilIcon,
   PlusIcon,
+  PrinterIcon,
   SettingsIcon,
 } from 'lucide-react'
 import type { SaveState } from '@/app/useRaciEditor'
-import { APP_NAME } from '@/lib/app-name'
+import { APP_NAME, appVersionText } from '@/lib/app-name'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -41,6 +44,10 @@ interface AppHeaderProps {
   onOpenSettings: () => void
   /** Gives out new numbers in the current order (after a confirmation). */
   onRenumber: () => void
+  /** Opens the comparison of two versions. */
+  onCompare: () => void
+  /** Opens the print dialog (matrix and/or one block per task). */
+  onPrint: () => void
   onNewDocument: () => void
   onOpenNavigation: () => void
   /** Theme currently shown (OS setting or the user's override). */
@@ -60,6 +67,8 @@ export function AppHeader({
   canAddTask,
   onOpenSettings,
   onRenumber,
+  onCompare,
+  onPrint,
   onNewDocument,
   onOpenNavigation,
   theme,
@@ -153,10 +162,20 @@ export function AppHeader({
             <DropdownMenuItem onSelect={onRenumber}>
               <ListOrderedIcon /> Nummern neu vergeben…
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onCompare}>
+              <GitCompareArrowsIcon /> Versionen vergleichen…
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onPrint}>
+              <PrinterIcon /> Drucken / PDF…
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={onNewDocument}>
               <FilePlusIcon /> Neue leere Matrix…
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+              {APP_NAME} · {appVersionText()}
+            </DropdownMenuLabel>
           </DropdownMenuContent>
         </DropdownMenu>
         <ThemeSwitch effective={theme} onToggle={onToggleTheme} />
