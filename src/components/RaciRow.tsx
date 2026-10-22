@@ -67,6 +67,10 @@ interface RaciRowProps extends RowCallbacks {
   sections: readonly SectionOption[]
   selected: boolean
   highlighted: boolean
+  /** Put the title into editing with all text selected (a row just added). */
+  editTitle: boolean
+  /** Called once the title field has the focus. */
+  onEditTitleStarted: () => void
   /** Selectable task statuses; their order determines the status colors. */
   statuses: readonly string[]
   /** Status of new tasks; rows only show a status (and its stripe) when it differs from this one. */
@@ -92,6 +96,8 @@ export const RaciRow = memo(function RaciRow({
   sections,
   selected,
   highlighted,
+  editTitle,
+  onEditTitleStarted,
   onSelect,
   onUpdateTask,
   onAssign,
@@ -135,6 +141,13 @@ export const RaciRow = memo(function RaciRow({
   useEffect(() => {
     if (highlighted) rowRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
   }, [highlighted])
+
+  useEffect(() => {
+    if (!editTitle) return
+    titleRef.current?.focus()
+    titleRef.current?.select()
+    onEditTitleStarted()
+  }, [editTitle, onEditTitleStarted])
 
   /** Keys on the task cell itself: Enter → details, F2 → edit the title, Shift+F10 → row menu. */
   const handleTaskKeyDown = (event: KeyboardEvent<HTMLTableCellElement>) => {

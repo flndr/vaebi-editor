@@ -86,6 +86,9 @@ export function nextTaskId(
   return candidate
 }
 
+/** Title of a row added with „Zeile hinzufügen“; it starts selected, ready to be typed over. */
+export const NEW_TASK_TITLE = 'Neue Aufgabe'
+
 export interface NewTaskInput {
   sectionId: string
   title: string

@@ -78,7 +78,7 @@ Der VAEBI-Editor hält fest, **wer bei welcher Aufgabe welche Rolle hat** – wi
 
 1. In der Seitenleiste **„Neuer Themenbereich“** anlegen (Titel und Symbol).
 2. Im Tabellenkopf über **„Rolle hinzufügen“** bzw. **+** Rollen (Spalten) anlegen: Kürzel, Name, optional Beschreibung.
-3. Unter der Tabelle (oder oben rechts) **„Zeile hinzufügen“** – eine Aufgabe anlegen.
+3. Unter der Tabelle (oder oben rechts) **„Zeile hinzufügen“** – legt sofort eine Zeile „Neue Aufgabe“ an, im geöffneten Themenbereich bzw. unter „Alle Aufgaben“ im letzten. Die Bezeichnung ist markiert: einfach lostippen, Enter speichert.
 
 **Struktur bearbeiten**
 

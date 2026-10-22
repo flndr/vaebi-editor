@@ -62,6 +62,10 @@ interface RaciTableProps extends RowCallbacks {
   showGroupHeaders: boolean
   selectedTaskId: string | null
   highlightedTaskId: string | null
+  /** A new row whose title field takes the focus (and selection) once. */
+  editTitleTaskId: string | null
+  /** The title field of `editTitleTaskId` has the focus; the mark can go. */
+  onEditTitleStarted: () => void
   hasActiveFilters: boolean
   onResetFilters: () => void
   /** At least one Themenbereich exists (otherwise an empty state invites to create one). */
@@ -120,6 +124,8 @@ export function RaciTable({
   showGroupHeaders,
   selectedTaskId,
   highlightedTaskId,
+  editTitleTaskId,
+  onEditTitleStarted,
   hasActiveFilters,
   onResetFilters,
   hasSections,
@@ -315,6 +321,8 @@ export function RaciTable({
                       defaultStatus={defaultStatus}
                       selected={task.id === selectedTaskId}
                       highlighted={task.id === highlightedTaskId}
+                      editTitle={task.id === editTitleTaskId}
+                      onEditTitleStarted={onEditTitleStarted}
                       sortable={sortable}
                       dropLine={lineFor(task.id)}
                       compact={compact}

@@ -15,7 +15,6 @@ import { StatusFilter } from '@/components/StatusFilter'
 import { StructureDialogs } from '@/components/StructureDialogs'
 import type { StructureDialog } from '@/components/StructureDialogs'
 import { TaskDetailsPanel } from '@/components/TaskDetailsPanel'
-import { TaskDialog } from '@/components/TaskDialog'
 import { ValidationSummary } from '@/components/ValidationSummary'
 import type { MainView } from '@/components/ViewSwitch'
 import {
@@ -35,7 +34,7 @@ import { NO_ACCOUNTABLE, NO_DECISION, filterTasks, matchesQuery } from '@/featur
 import type { TaskShowFilter } from '@/features/raci/raci.filter'
 import { LETTER_CHANGES } from '@/features/raci/raci.migrate'
 import { findTask } from '@/features/raci/raci.operations'
-import type { NewTaskInput } from '@/features/raci/raci.operations'
+import { NEW_TASK_TITLE } from '@/features/raci/raci.operations'
 import { computeRoleStats } from '@/features/raci/raci.roles'
 import type { RaciDocument } from '@/features/raci/raci.types'
 import { taskNumber } from '@/features/raci/raci.numbering'
@@ -74,7 +73,8 @@ export function App() {
   const [printOpen, setPrintOpen] = useState(false)
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null)
-  const [addDialogOpen, setAddDialogOpen] = useState(false)
+  /** A new row whose title field takes the focus once (see RaciRow `editTitle`). */
+  const [editTitleTaskId, setEditTitleTaskId] = useState<string | null>(null)
   const [deleteCandidateId, setDeleteCandidateId] = useState<string | null>(null)
   const [navigationOpen, setNavigationOpen] = useState(false)
   const [dialog, setDialog] = useState<StructureDialog | null>(null)
@@ -170,7 +170,6 @@ export function App() {
   const selectedRole = view === 'roles' ? doc.roles.find((role) => role.id === selectedRoleId) : undefined
   const selectedRoleStats = selectedRole ? roleStats[selectedRole.id] : undefined
   const hasSections = doc.sections.length > 0
-  const openAddTask = () => setAddDialogOpen(true)
   const openDialog = useCallback((next: StructureDialog) => setDialog(next), [])
 
   /** Highlights a task (after creating, moving, jumping to it); a folded Themenbereich unfolds. */
@@ -296,12 +295,17 @@ export function App() {
 
   // --- Header actions ---
 
-  const handleCreate = (input: NewTaskInput) => {
-    const task = actions.addTask(input)
+  /**
+   * Adds a row right away – at the end of the opened Themenbereich, in "Alle Aufgaben" of the last
+   * one – and puts its title into editing, so the user only types the name.
+   */
+  const handleAddTask = () => {
+    const sectionId = activeSectionId ?? doc.sections.at(-1)?.id
+    if (!sectionId) return
+    const task = actions.addTask({ sectionId, title: NEW_TASK_TITLE })
     if (!task) return
-    setAddDialogOpen(false)
     // Make sure the new task is visible right away.
-    if (activeSectionId !== null && activeSectionId !== input.sectionId) setSelectedSectionId(input.sectionId)
+    changeView('tasks')
     if (!matchesQuery(task, query)) setQuery('')
     if (activeStatusFilter.length > 0 && !activeStatusFilter.includes(task.status)) setStatusFilter([])
     if (activeDecisionFilter.length > 0 && !activeDecisionFilter.includes(NO_DECISION)) setDecisionFilter([])
@@ -309,8 +313,9 @@ export function App() {
     if (activeAccountableFilter.length > 0 && !activeAccountableFilter.includes(NO_ACCOUNTABLE)) setAccountableFilter([])
     // Highlighted only; the details stay as they are (they open with the button ▣).
     flash(task.id)
-    toast.success('Aufgabe angelegt', { description: `${taskNumber(task.id)} · ${task.title}` })
+    setEditTitleTaskId(task.id)
   }
+  const clearEditTitle = useCallback(() => setEditTitleTaskId(null), [])
 
   const handleConfirmDelete = () => {
     const taskId = deleteCandidateId
@@ -404,7 +409,7 @@ export function App() {
           saveState={saveState}
           getDocument={actions.getDocument}
           onImport={handleImport}
-          onAddTask={openAddTask}
+          onAddTask={handleAddTask}
           canAddTask={hasSections}
           onOpenSettings={() => openDialog({ kind: 'settings' })}
           onRenumber={() => openDialog({ kind: 'renumber' })}
@@ -546,6 +551,8 @@ export function App() {
                   showGroupHeaders={activeSectionId === null}
                   selectedTaskId={selectedTaskId}
                   highlightedTaskId={highlightedTaskId}
+                  editTitleTaskId={editTitleTaskId}
+                  onEditTitleStarted={clearEditTitle}
                   hasActiveFilters={hasActiveFilters}
                   onResetFilters={resetFilters}
                   onSelect={handleSelect}
@@ -560,7 +567,7 @@ export function App() {
                   statuses={statuses}
                   defaultStatus={defaultStatus}
                   hasSections={hasSections}
-                  onAddTask={openAddTask}
+                  onAddTask={handleAddTask}
                   onAddSection={() => openDialog({ kind: 'addSection' })}
                   onAddRole={() => openDialog({ kind: 'addRole' })}
                   onEditRole={(roleId) => openDialog({ kind: 'editRole', roleId })}
@@ -607,14 +614,6 @@ export function App() {
           </Sheet>
         )}
 
-        <TaskDialog
-          open={addDialogOpen}
-          onOpenChange={setAddDialogOpen}
-          sections={sections}
-          defaultSectionId={activeSectionId ?? (sections.length === 1 ? sections[0]!.id : null)}
-          defaultStatus={defaultStatus}
-          onCreate={handleCreate}
-        />
 
         <PrintDialog
           open={printOpen}

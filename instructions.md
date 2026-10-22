@@ -123,7 +123,7 @@ Regeln:
 - Warnungen, dann drei Gruppen: **Aufgabe** (Ergebnis, Beschreibung), **Einordnung** (Themenbereich – verschiebt die Aufgabe –, Status), **Verantwortung** („Entscheidet“: Rolle mit Entscheidungsbefugnis oder „Niemand“; darunter die Zuordnungen aller Rollen als umrahmte Liste mit demselben Zellmenü).
 - Unten Duplizieren und Löschen.
 
-**Aufgabe anlegen** („Zeile hinzufügen“): Bezeichnung und Themenbereich Pflicht (der geöffnete ist vorausgewählt), optional Ergebnis und Beschreibung. Neue Aufgaben erhalten eine neue ID (die nächste nie vergebene Nummer des Themenbereichs), den Standardstatus und leere Zuordnungen und werden hervorgehoben (ohne den Detailbereich zu öffnen).
+**Aufgabe anlegen** („Zeile hinzufügen“, oben rechts und unter der Tabelle): sofort, ohne Dialog – eine Zeile „Neue Aufgabe“ am Ende des geöffneten Themenbereichs, unter „Alle Aufgaben“ am Ende des letzten (andere Ansichten wechseln zur Aufgabentabelle). Die Bezeichnung steht im Bearbeitungsmodus und ist markiert: Tippen ersetzt sie, Enter speichert, Escape behält „Neue Aufgabe“. Suche und Filter, die die Zeile verbergen würden, werden zurückgesetzt. Ergebnis und Beschreibung folgen in der Zeile oder im Detailbereich. Neue Aufgaben erhalten eine neue ID (die nächste nie vergebene Nummer des Themenbereichs), den Standardstatus und leere Zuordnungen und werden hervorgehoben (ohne den Detailbereich zu öffnen).
 
 ### 5.4 Rollen-Ansicht
 

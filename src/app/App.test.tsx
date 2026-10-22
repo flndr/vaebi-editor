@@ -89,27 +89,65 @@ describe('App', { timeout: 30_000 }, () => {
     await waitFor(() => expect(rows()).toHaveLength(TOTAL))
   })
 
-  it('adds a task to the opened section', async () => {
+  /** ID the next task of a Themenbereich receives: the next number after the highest one. */
+  const nextTaskId = (sectionIndex: number) => {
+    const section = SAMPLE.sections[sectionIndex]!
+    const highest = Math.max(0, ...section.tasks.map((task) => Number(task.id.slice(-3))))
+    return `${section.tasks[0]!.id.slice(0, -3)}${String(highest + 1).padStart(3, '0')}`
+  }
+  const newTitleField = (taskId: string) =>
+    row(taskId).getByRole('textbox', { name: 'Bezeichnung von „Neue Aufgabe“' }) as HTMLTextAreaElement
+
+  it('adds a row to the opened section at once, with its title ready to be typed over', async () => {
     const { user } = setup()
+    const index = SAMPLE.sections.findIndex((section) => section.title === 'Inhalte')
+    const id = nextTaskId(index)
     await user.click(navigation().getByRole('button', { name: /^Inhalte/ }))
     await user.click(screen.getAllByRole('button', { name: 'Zeile hinzufügen' })[0]!) // header button
-    const dialog = within(await screen.findByRole('dialog'))
-    expect(dialog.getByRole('combobox', { name: /Themenbereich/ })).toHaveTextContent('Inhalte')
 
-    await user.click(dialog.getByRole('button', { name: 'Aufgabe anlegen' }))
-    expect(dialog.getByText('Bitte eine Aufgabenbezeichnung eingeben.')).toBeInTheDocument()
-
-    await user.type(dialog.getByLabelText(/Aufgabenbezeichnung/), 'Neue Testaufgabe')
-    await user.click(dialog.getByRole('button', { name: 'Aufgabe anlegen' }))
-
-    expect(row('RACI-03-007').getByRole('textbox', { name: /^Bezeichnung von/ })).toHaveValue('Neue Testaufgabe')
-    expect(rows()).toHaveLength(SAMPLE.sections[2]!.tasks.length + 1)
-    const stored = storedDocument().sections[2].tasks.at(-1)
-    expect(stored).toMatchObject({ id: 'RACI-03-007', title: 'Neue Testaufgabe', status: 'Entwurf' })
-    expect(Object.values(stored.assignments)).toEqual(['', '', '', '', '', '', ''])
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(rows()).toHaveLength(SAMPLE.sections[index]!.tasks.length + 1)
+    const field = newTitleField(id)
+    expect(field).toHaveFocus()
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 'Neue Aufgabe'.length])
+    const stored = storedDocument().sections[index].tasks.at(-1)
+    expect(stored).toMatchObject({ id, title: 'Neue Aufgabe', status: SAMPLE.workflow!.defaultTaskStatus })
+    expect(Object.values(stored.assignments)).toEqual(SAMPLE.roles.map(() => ''))
     // The new task is highlighted, its details do not open by themselves.
-    expect(document.querySelector('tr[data-task-id="RACI-03-007"] > th')).toHaveClass('animate-row-flash')
+    expect(document.querySelector(`tr[data-task-id="${id}"] > th`)).toHaveClass('animate-row-flash')
     expect(screen.queryByRole('complementary', { name: 'Aufgabendetails' })).toBeNull()
+
+    // Typing replaces the selected title; Enter saves and returns to the table.
+    await user.keyboard('Inhalte freigeben{Enter}')
+    expect(storedDocument().sections[index].tasks.at(-1).title).toBe('Inhalte freigeben')
+    expect(row(id).getByRole('textbox', { name: 'Bezeichnung von „Inhalte freigeben“' })).toHaveValue('Inhalte freigeben')
+    expect(document.querySelector(`tr[data-task-id="${id}"] > th`)).toHaveFocus()
+  })
+
+  it('adds a row in „Alle Aufgaben“ to the last Themenbereich and clears a search that would hide it', async () => {
+    const { user } = setup()
+    const last = SAMPLE.sections.length - 1
+    const id = nextTaskId(last)
+    const search = screen.getByRole('searchbox', { name: 'Aufgaben durchsuchen' })
+    await user.type(search, 'Barrierefreiheit')
+    await user.click(screen.getAllByRole('button', { name: 'Zeile hinzufügen' })[0]!)
+
+    expect(search).toHaveValue('')
+    expect(rows()).toHaveLength(TOTAL + 1)
+    expect(storedDocument().sections[last].tasks.at(-1)).toMatchObject({ id, title: 'Neue Aufgabe' })
+    // Escape keeps the title it was created with.
+    expect(newTitleField(id)).toHaveFocus()
+    await user.keyboard('Abc{Escape}')
+    expect(newTitleField(id)).toHaveValue('Neue Aufgabe')
+    expect(storedDocument().sections[last].tasks.at(-1).title).toBe('Neue Aufgabe')
+  })
+
+  it('switches to the task table when a row is added from another view', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('radio', { name: 'Rollen' }))
+    await user.click(screen.getAllByRole('button', { name: 'Zeile hinzufügen' })[0]!)
+    expect(screen.getByRole('radio', { name: 'Aufgaben' })).toBeChecked()
+    expect(newTitleField(nextTaskId(SAMPLE.sections.length - 1))).toHaveFocus()
   })
 
   it('opens the details only with the button ▣, not with a click into the row', async () => {
@@ -329,10 +367,8 @@ describe('general RACI editor', { timeout: 30_000 }, () => {
     expect(screen.getByRole('columnheader', { name: 'Product Owner (PO)' })).toBeInTheDocument()
 
     await user.click(tableArea().getByRole('button', { name: 'Zeile hinzufügen' }))
-    dialog = within(await screen.findByRole('dialog'))
-    expect(dialog.getByRole('combobox', { name: /Themenbereich/ })).toHaveTextContent('Projektstart')
-    await user.type(dialog.getByLabelText(/Aufgabenbezeichnung/), 'Kick-off planen')
-    await user.click(dialog.getByRole('button', { name: 'Aufgabe anlegen' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await user.keyboard('Kick-off planen{Enter}')
 
     expect(row('RACI-01-001').getByRole('button', { name: /^PO für „Kick-off planen“/ })).toHaveAccessibleName(
       /: Keine Zuordnung$/,
