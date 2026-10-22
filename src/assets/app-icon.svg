@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="96 116 1062 1062">
+  <!-- Favicon; inlined into index.html at build time. Shapes as in AppIcon.tsx, colors as APP_ICON_FILLS. -->
+  <style>
+    .V { fill: oklch(64.5% 0.246 16.439) }
+    .A { fill: oklch(62.3% 0.214 259.815) }
+    .E { fill: oklch(69.6% 0.17 162.48) }
+    .B { fill: oklch(55.4% 0.046 257.417) }
+    .I { fill: oklch(86.9% 0.022 252.894) }
+    @media (prefers-color-scheme: dark) {
+      .V { fill: oklch(71.2% 0.194 13.428) }
+      .A { fill: oklch(70.7% 0.165 254.624) }
+      .E { fill: oklch(76.5% 0.177 163.223) }
+      .B { fill: oklch(70.4% 0.04 256.788) }
+      .I { fill: oklch(44.6% 0.043 257.281) }
+    }
+  </style>
+  <path class="V" d="M155 211H367Q388 211 400 234L586 571Q594 592 576 585L264 463Q246 457 237 441L132 253Q120 232 137 217Q145 211 155 211Z"/>
+  <path class="A" transform="translate(1254 0) scale(-1 1)" d="M155 211H367Q388 211 400 234L586 571Q594 592 576 585L264 463Q246 457 237 441L132 253Q120 232 137 217Q145 211 155 211Z"/>
+  <path class="I" d="M275 479L577 609Q590 615 597 630L617 659Q626 677 608 693L475 808Q455 826 444 806L264 501Q251 477 268 477Q271 477 275 479Z"/>
+  <path class="B" transform="translate(1254 0) scale(-1 1)" d="M275 479L577 609Q590 615 597 630L617 659Q626 677 608 693L475 808Q455 826 444 806L264 501Q251 477 268 477Q271 477 275 479Z"/>
+  <path class="E" d="M627 701Q636 701 645 710L783 830Q796 843 786 859L650 1062Q627 1094 604 1062L468 859Q458 843 471 830L609 710Q618 701 627 701Z"/>
+</svg>

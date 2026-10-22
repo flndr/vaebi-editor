@@ -1,0 +1,35 @@
+import { FileTextIcon, TableIcon, UsersIcon } from 'lucide-react'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { SEGMENTED, SEGMENTED_ITEM } from './raci-styles'
+
+/** The views of the main area: the matrix of tasks, the overview of roles, the documentation. */
+export type MainView = 'tasks' | 'roles' | 'docs'
+
+const ITEMS = [
+  { value: 'tasks', label: 'Aufgaben', Icon: TableIcon },
+  { value: 'roles', label: 'Rollen', Icon: UsersIcon },
+  { value: 'docs', label: 'Dokumentation', Icon: FileTextIcon },
+] as const
+
+export function ViewSwitch({ view, onChange }: { view: MainView; onChange: (view: MainView) => void }) {
+  return (
+    <ToggleGroup
+      type="single"
+      size="sm"
+      spacing={0}
+      className={SEGMENTED}
+      value={view}
+      // Clicking the active item again reports it once more (e.g. back from a role page to the list).
+      onValueChange={(value) => onChange((value || view) as MainView)}
+      aria-label="Ansicht"
+    >
+      {ITEMS.map(({ value, label, Icon }) => (
+        <ToggleGroupItem key={value} value={value} title={label} className={SEGMENTED_ITEM}>
+          <Icon aria-hidden />
+          {/* Narrower than 1360 px the header has room for the icons only. */}
+          <span className="max-[1359px]:sr-only">{label}</span>
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  )
+}

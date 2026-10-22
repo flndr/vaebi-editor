@@ -1,0 +1,4 @@
+# Keep LF line endings in every checkout (also on Windows): the round-trip tests compare
+# exported JSON byte for byte with beispiele/website-relaunch.json.
+* text=auto eol=lf
+*.png binary

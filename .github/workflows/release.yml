@@ -1,0 +1,64 @@
+name: Release
+
+# Every push to main checks the app, builds the single HTML file and publishes it as a new
+# release ("Build <n>") – the file is the only asset that matters.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build:single
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          tag="build-${GITHUB_RUN_NUMBER}"
+          date="$(TZ=Europe/Berlin date +%d.%m.%Y)"
+          # Commits of this push; on the first push (or a manual run) the latest ones.
+          if [ -n "$BEFORE" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            range="${BEFORE}..${GITHUB_SHA}"
+          else
+            range="${GITHUB_SHA}"
+          fi
+          {
+            echo "**vaebi-editor.html** herunterladen und im Browser öffnen – keine Installation, keine Internetverbindung nötig."
+            echo
+            echo "### Änderungen"
+            git log --no-merges --format='- %s' -n 30 "$range"
+          } > notes.md
+          if gh release view "$tag" > /dev/null 2>&1; then
+            # Re-run of the same build: replace the file.
+            gh release upload "$tag" dist-single/vaebi-editor.html --clobber
+          else
+            gh release create "$tag" dist-single/vaebi-editor.html \
+              --target "$GITHUB_SHA" \
+              --title "VAEBI-Editor · Build ${GITHUB_RUN_NUMBER} · ${date}" \
+              --notes-file notes.md \
+              --latest
+          fi

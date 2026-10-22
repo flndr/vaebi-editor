@@ -1,0 +1,659 @@
+{
+  "schema": "raci-matrix/v2",
+  "title": "Website-Relaunch Musterfirma",
+  "version": "1.0",
+  "status": "Entwurf – zur Abstimmung im Lenkungskreis",
+  "projekt": {
+    "auftraggeber": "Musterfirma GmbH",
+    "zeitraum": "Januar bis September 2027",
+    "hinweis": "Erfundenes Beispiel zum Ausprobieren des VAEBI-Editors."
+  },
+  "roles": [
+    {
+      "id": "GF",
+      "name": "Geschäftsführung",
+      "description": "Gibt Ziele und Budget frei und entscheidet bei Zielkonflikten."
+    },
+    {
+      "id": "PL",
+      "name": "Projektleitung",
+      "description": "Plant und steuert das Projekt; hält Termine, Budget und Risiken im Blick."
+    },
+    {
+      "id": "MK",
+      "name": "Marketing",
+      "description": "Verantwortet Marke, Zielgruppen und die Kommunikation rund um den Launch."
+    },
+    {
+      "id": "RED",
+      "name": "Redaktion",
+      "description": "Schreibt und pflegt Texte, Bilder und Videos."
+    },
+    {
+      "id": "UX",
+      "name": "Design",
+      "description": "Gestaltet Nutzerführung, Layouts und das Designsystem."
+    },
+    {
+      "id": "DEV",
+      "name": "Entwicklung",
+      "description": "Setzt Frontend, CMS und Schnittstellen technisch um."
+    },
+    {
+      "id": "DSB",
+      "name": "Datenschutz",
+      "description": "Prüft Datenschutz, Einwilligungen und rechtliche Pflichtangaben."
+    }
+  ],
+  "sections": [
+    {
+      "id": "S01",
+      "title": "Planung und Steuerung",
+      "icon": "target",
+      "tasks": [
+        {
+          "id": "RACI-01-001",
+          "title": "Projektziele und Erfolgskriterien festlegen",
+          "assignments": {
+            "GF": "V",
+            "PL": "A",
+            "MK": "B",
+            "RED": "I",
+            "UX": "I",
+            "DEV": "I",
+            "DSB": "B"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-01-002",
+          "title": "Budget und Zeitplan freigeben",
+          "outcome": "Freigegebener Projektplan mit Meilensteinen",
+          "assignments": {
+            "GF": "V",
+            "PL": "A",
+            "MK": "I",
+            "RED": "I",
+            "UX": "I",
+            "DEV": "B",
+            "DSB": "I"
+          },
+          "decisionAuthority": "GF",
+          "status": "Beschlossen"
+        },
+        {
+          "id": "RACI-01-003",
+          "title": "Projektteam und Rollen besetzen",
+          "outcome": "Besetzte Rollen und eine abgestimmte Verantwortungsmatrix",
+          "assignments": {
+            "GF": "B",
+            "PL": "V/A",
+            "MK": "B",
+            "RED": "B",
+            "UX": "B",
+            "DEV": "B",
+            "DSB": "I"
+          },
+          "status": "Abgestimmt"
+        },
+        {
+          "id": "RACI-01-004",
+          "title": "Dienstleister auswählen",
+          "description": "Agentur für Design und Umsetzung; mindestens drei Angebote vergleichen.",
+          "assignments": {
+            "GF": "B",
+            "PL": "V",
+            "MK": "A",
+            "RED": "",
+            "UX": "B",
+            "DEV": "B",
+            "DSB": "B"
+          },
+          "decisionAuthority": "GF",
+          "status": "In Diskussion"
+        },
+        {
+          "id": "RACI-01-005",
+          "title": "Risiken regelmäßig bewerten",
+          "outcome": "Risikoliste, monatlich aktualisiert",
+          "assignments": {
+            "GF": "I",
+            "PL": "V/A",
+            "MK": "I",
+            "RED": "",
+            "UX": "I",
+            "DEV": "B",
+            "DSB": "B"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-01-006",
+          "title": "Lenkungskreis vorbereiten und berichten",
+          "outcome": "Statusbericht alle vier Wochen",
+          "assignments": {
+            "GF": "I",
+            "PL": "V/A",
+            "MK": "B",
+            "RED": "I",
+            "UX": "I",
+            "DEV": "I",
+            "DSB": "I"
+          },
+          "status": "Entwurf"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Konzept und Design",
+      "icon": "lightbulb",
+      "tasks": [
+        {
+          "id": "RACI-02-001",
+          "title": "Zielgruppen und Personas beschreiben",
+          "outcome": "Vier Personas mit Bedürfnissen und typischen Fragen",
+          "assignments": {
+            "GF": "I",
+            "PL": "I",
+            "MK": "V",
+            "RED": "A",
+            "UX": "A",
+            "DEV": "",
+            "DSB": ""
+          },
+          "status": "Abgestimmt"
+        },
+        {
+          "id": "RACI-02-002",
+          "title": "Seitenstruktur und Navigation entwerfen",
+          "outcome": "Sitemap und klickbarer Prototyp",
+          "assignments": {
+            "GF": "I",
+            "PL": "B",
+            "MK": "B",
+            "RED": "B",
+            "UX": "V/A",
+            "DEV": "B",
+            "DSB": ""
+          },
+          "status": "In Diskussion"
+        },
+        {
+          "id": "RACI-02-003",
+          "title": "Styleguide für Farben und Typografie erstellen",
+          "outcome": "Styleguide als PDF und in der Designbibliothek",
+          "assignments": {
+            "GF": "I",
+            "PL": "I",
+            "MK": "B",
+            "RED": "I",
+            "UX": "V/A",
+            "DEV": "B",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-02-004",
+          "title": "Designsystem mit Komponenten aufbauen",
+          "description": "Grundlage ist der Styleguide; die Komponenten werden mit der Entwicklung abgestimmt.",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "I",
+            "RED": "I",
+            "UX": "V",
+            "DEV": "A",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-02-005",
+          "title": "Barrierefreiheit im Design sicherstellen",
+          "outcome": "Prüfbericht nach WCAG 2.2, Stufe AA",
+          "assignments": {
+            "GF": "I",
+            "PL": "B",
+            "MK": "I",
+            "RED": "B",
+            "UX": "V",
+            "DEV": "A",
+            "DSB": "B"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-02-006",
+          "title": "Startseite gestalten",
+          "assignments": {
+            "GF": "B",
+            "PL": "I",
+            "MK": "B",
+            "RED": "B",
+            "UX": "V/A",
+            "DEV": "I",
+            "DSB": ""
+          },
+          "decisionAuthority": "MK",
+          "status": "In Diskussion"
+        },
+        {
+          "id": "RACI-02-007",
+          "title": "Designentwürfe freigeben",
+          "outcome": "Freigegebene Entwürfe für alle Seitentypen",
+          "assignments": {
+            "GF": "B",
+            "PL": "A",
+            "MK": "V",
+            "RED": "I",
+            "UX": "A",
+            "DEV": "I",
+            "DSB": "I"
+          },
+          "decisionAuthority": "GF",
+          "status": "Entwurf"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Inhalte",
+      "icon": "file-text",
+      "tasks": [
+        {
+          "id": "RACI-03-001",
+          "title": "Bestehende Inhalte sichten und bewerten",
+          "outcome": "Inhaltsinventar mit Empfehlung: behalten, überarbeiten oder löschen",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "B",
+            "RED": "V/A",
+            "UX": "B",
+            "DEV": "",
+            "DSB": "I"
+          },
+          "status": "Abgestimmt"
+        },
+        {
+          "id": "RACI-03-002",
+          "title": "Texte für die Hauptseiten schreiben",
+          "outcome": "Texte für Start-, Leistungs- und „Über uns“-Seite",
+          "assignments": {
+            "GF": "I",
+            "PL": "I",
+            "MK": "B",
+            "RED": "V/A",
+            "UX": "B",
+            "DEV": "",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-03-003",
+          "title": "Bildsprache festlegen und Fotos beschaffen",
+          "description": "Eigene Fotos bevorzugt; Stockfotos nur mit geprüfter Lizenz.",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "V",
+            "RED": "A",
+            "UX": "A",
+            "DEV": "",
+            "DSB": "B"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-03-004",
+          "title": "Inhalte ins neue CMS übertragen",
+          "outcome": "Alle Seiten im CMS, Weiterleitungen notiert",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "I",
+            "RED": "V",
+            "UX": "I",
+            "DEV": "A",
+            "DSB": ""
+          },
+          "status": "In Diskussion"
+        },
+        {
+          "id": "RACI-03-005",
+          "title": "Suchmaschinenoptimierung der Inhalte",
+          "outcome": "Seitentitel und Beschreibungen für alle Seiten gepflegt",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "V",
+            "RED": "A",
+            "UX": "I",
+            "DEV": "B",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-03-006",
+          "title": "Redaktionsplan für das erste Jahr aufstellen",
+          "assignments": {
+            "GF": "I",
+            "PL": "I",
+            "MK": "B",
+            "RED": "V/A",
+            "UX": "I",
+            "DEV": "",
+            "DSB": ""
+          },
+          "decisionAuthority": "MK",
+          "status": "Entwurf"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Technik",
+      "icon": "wrench",
+      "tasks": [
+        {
+          "id": "RACI-04-001",
+          "title": "CMS auswählen",
+          "outcome": "Entscheidungsvorlage mit Kosten und Bewertung",
+          "assignments": {
+            "GF": "B",
+            "PL": "B",
+            "MK": "B",
+            "RED": "B",
+            "UX": "I",
+            "DEV": "V/A",
+            "DSB": "B"
+          },
+          "decisionAuthority": "GF",
+          "status": "Beschlossen"
+        },
+        {
+          "id": "RACI-04-002",
+          "title": "Hosting und Domains einrichten",
+          "assignments": {
+            "GF": "I",
+            "PL": "I",
+            "MK": "",
+            "RED": "",
+            "UX": "",
+            "DEV": "V/A",
+            "DSB": "B"
+          },
+          "status": "Abgestimmt"
+        },
+        {
+          "id": "RACI-04-003",
+          "title": "Frontend mit dem Designsystem umsetzen",
+          "outcome": "Responsive Vorlagen für alle Seitentypen",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "I",
+            "RED": "I",
+            "UX": "B",
+            "DEV": "V/A",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-04-004",
+          "title": "Kontaktformular und Newsletter anbinden",
+          "description": "Anbindung an das bestehende CRM über die vorhandene Schnittstelle.",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "B",
+            "RED": "I",
+            "UX": "B",
+            "DEV": "V/A",
+            "DSB": "B"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-04-005",
+          "title": "Ladezeiten und Performance optimieren",
+          "outcome": "Gute Ladezeiten auch auf Mobilgeräten",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "I",
+            "RED": "",
+            "UX": "B",
+            "DEV": "V/A",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-04-006",
+          "title": "Webanalyse datenschutzkonform einrichten",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "V",
+            "RED": "",
+            "UX": "I",
+            "DEV": "A",
+            "DSB": "B"
+          },
+          "decisionAuthority": "DSB",
+          "status": "In Diskussion"
+        },
+        {
+          "id": "RACI-04-007",
+          "title": "Weiterleitungen von alten Adressen einrichten",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "B",
+            "RED": "B",
+            "UX": "",
+            "DEV": "V/A",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Recht und Datenschutz",
+      "icon": "shield",
+      "tasks": [
+        {
+          "id": "RACI-05-001",
+          "title": "Impressum und Datenschutzerklärung aktualisieren",
+          "outcome": "Geprüfte Texte, im CMS veröffentlicht",
+          "assignments": {
+            "GF": "I",
+            "PL": "I",
+            "MK": "I",
+            "RED": "A",
+            "UX": "",
+            "DEV": "I",
+            "DSB": "V"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-05-002",
+          "title": "Cookie-Einwilligung umsetzen",
+          "outcome": "Einwilligungsbanner mit „Ablehnen“ auf der ersten Ebene",
+          "assignments": {
+            "GF": "I",
+            "PL": "I",
+            "MK": "B",
+            "RED": "",
+            "UX": "B",
+            "DEV": "A",
+            "DSB": "V"
+          },
+          "decisionAuthority": "DSB",
+          "status": "In Diskussion"
+        },
+        {
+          "id": "RACI-05-003",
+          "title": "Bildrechte und Lizenzen prüfen",
+          "assignments": {
+            "GF": "",
+            "PL": "I",
+            "MK": "B",
+            "RED": "A",
+            "UX": "I",
+            "DEV": "",
+            "DSB": "V"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-05-004",
+          "title": "Erklärung zur Barrierefreiheit veröffentlichen",
+          "description": "Pflicht nach dem Barrierefreiheitsstärkungsgesetz („BFSG“), sofern es für die Musterfirma gilt.",
+          "assignments": {
+            "GF": "I",
+            "PL": "B",
+            "MK": "I",
+            "RED": "A",
+            "UX": "B",
+            "DEV": "B",
+            "DSB": "V"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-05-005",
+          "title": "Auftragsverarbeitung mit Dienstleistern regeln",
+          "outcome": "Unterschriebene Verträge zur Auftragsverarbeitung",
+          "assignments": {
+            "GF": "A",
+            "PL": "B",
+            "MK": "",
+            "RED": "",
+            "UX": "",
+            "DEV": "I",
+            "DSB": "V"
+          },
+          "decisionAuthority": "GF",
+          "status": "Abgestimmt"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Launch und Betrieb",
+      "icon": "rocket",
+      "tasks": [
+        {
+          "id": "RACI-06-001",
+          "title": "Abnahmetests durchführen",
+          "outcome": "Abnahmeprotokoll ohne kritische Mängel",
+          "assignments": {
+            "GF": "I",
+            "PL": "V",
+            "MK": "A",
+            "RED": "A",
+            "UX": "A",
+            "DEV": "A",
+            "DSB": "B"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-06-002",
+          "title": "Go-live freigeben",
+          "assignments": {
+            "GF": "V",
+            "PL": "A",
+            "MK": "B",
+            "RED": "I",
+            "UX": "I",
+            "DEV": "B",
+            "DSB": "B"
+          },
+          "decisionAuthority": "GF",
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-06-003",
+          "title": "Launch-Kampagne planen und starten",
+          "outcome": "Kampagne in Newsletter, sozialen Medien und Presse",
+          "assignments": {
+            "GF": "I",
+            "PL": "I",
+            "MK": "V/A",
+            "RED": "A",
+            "UX": "B",
+            "DEV": "",
+            "DSB": ""
+          },
+          "status": "In Diskussion"
+        },
+        {
+          "id": "RACI-06-004",
+          "title": "Mitarbeitende im CMS schulen",
+          "outcome": "Zwei Schulungen und eine Kurzanleitung im Intranet",
+          "assignments": {
+            "GF": "",
+            "PL": "B",
+            "MK": "I",
+            "RED": "V",
+            "UX": "I",
+            "DEV": "A",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-06-005",
+          "title": "Betrieb und Wartung übergeben",
+          "description": "Updates, Backups und Überwachung; Ansprechpersonen und Reaktionszeiten festhalten.",
+          "assignments": {
+            "GF": "I",
+            "PL": "V",
+            "MK": "",
+            "RED": "",
+            "UX": "",
+            "DEV": "A",
+            "DSB": "I"
+          },
+          "status": "Entwurf"
+        },
+        {
+          "id": "RACI-06-006",
+          "title": "Erfolg nach drei Monaten auswerten",
+          "outcome": "Bericht zu Besuchen, Anfragen und Zielerreichung",
+          "assignments": {
+            "GF": "B",
+            "PL": "A",
+            "MK": "V",
+            "RED": "B",
+            "UX": "I",
+            "DEV": "I",
+            "DSB": ""
+          },
+          "status": "Entwurf"
+        }
+      ]
+    }
+  ],
+  "workflow": {
+    "recommendedStatuses": [
+      "Entwurf",
+      "In Diskussion",
+      "Abgestimmt",
+      "Beschlossen"
+    ],
+    "defaultTaskStatus": "Entwurf",
+    "hinweis": "Die Status lassen sich in den Dokumenteinstellungen anpassen."
+  }
+}
