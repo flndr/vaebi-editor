@@ -228,11 +228,13 @@ export function App() {
     [changeView],
   )
 
-  /** From the role profile to the task in the matrix (filters that would hide it are cleared). */
+  /**
+   * From the role page to the task in the matrix: shown and highlighted (filters that would hide
+   * it are cleared); the details stay closed.
+   */
   const handleOpenTask = (taskId: string) => {
     setView('tasks')
     if (hasActiveFilters) resetFilters()
-    setSelectedTaskId(taskId)
     flash(taskId)
   }
 
@@ -263,7 +265,8 @@ export function App() {
       setAccountableFilter((current) =>
         current.length > 0 && !copyKeys.some((key) => current.includes(key)) ? [] : current,
       )
-      setSelectedTaskId(copy.id)
+      // Open details follow the copy; closed details stay closed.
+      setSelectedTaskId((current) => (current === taskId ? copy.id : current))
       flash(copy.id)
       toast.success('Aufgabe dupliziert', { description: `${taskNumber(copy.id)} · ${copy.title}` })
     },
@@ -283,7 +286,6 @@ export function App() {
           label: 'Anzeigen',
           onClick: () => {
             setSelectedSectionId(sectionId)
-            setSelectedTaskId(taskId)
             flash(taskId)
           },
         },
@@ -305,7 +307,7 @@ export function App() {
     if (activeDecisionFilter.length > 0 && !activeDecisionFilter.includes(NO_DECISION)) setDecisionFilter([])
     // A new task has no V yet.
     if (activeAccountableFilter.length > 0 && !activeAccountableFilter.includes(NO_ACCOUNTABLE)) setAccountableFilter([])
-    setSelectedTaskId(task.id)
+    // Highlighted only; the details stay as they are (they open with the button ▣).
     flash(task.id)
     toast.success('Aufgabe angelegt', { description: `${taskNumber(task.id)} · ${task.title}` })
   }

@@ -95,8 +95,6 @@ export function InlineText({
         aria-label={label}
         placeholder={placeholder}
         spellCheck={editing}
-        // Editing must not select the row (that opens the details panel).
-        onClick={(event) => event.stopPropagation()}
         onFocus={() => setEditing(true)}
         onChange={(event) => setDraft(multiline ? event.target.value : event.target.value.replace(/\n/g, ' '))}
         onKeyDown={handleKeyDown}

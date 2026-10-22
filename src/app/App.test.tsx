@@ -107,6 +107,26 @@ describe('App', { timeout: 30_000 }, () => {
     const stored = storedDocument().sections[2].tasks.at(-1)
     expect(stored).toMatchObject({ id: 'RACI-03-007', title: 'Neue Testaufgabe', status: 'Entwurf' })
     expect(Object.values(stored.assignments)).toEqual(['', '', '', '', '', '', ''])
+    // The new task is highlighted, its details do not open by themselves.
+    expect(document.querySelector('tr[data-task-id="RACI-03-007"] > th')).toHaveClass('animate-row-flash')
+    expect(screen.queryByRole('complementary', { name: 'Aufgabendetails' })).toBeNull()
+  })
+
+  it('opens the details only with the button ▣, not with a click into the row', async () => {
+    const { user } = setup()
+    const details = () => screen.queryByRole('complementary', { name: 'Aufgabendetails' })
+    await user.click(document.querySelector<HTMLElement>('tr[data-task-id="RACI-01-001"] > th')!)
+    await user.click(row('RACI-01-001').getByText('1.1'))
+    expect(details()).toBeNull()
+
+    // Duplicating from the row menu keeps the details closed.
+    await user.click(row('RACI-01-001').getByRole('button', { name: `Aktionen für „${TASK}“` }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Duplizieren' }))
+    expect(storedDocument().sections[0].tasks[1].id).toBe('RACI-01-007')
+    expect(details()).toBeNull()
+
+    await user.click(row('RACI-01-001').getByRole('button', { name: `Details zu „${TASK}“` }))
+    expect(details()).toBeInTheDocument()
   })
 
   it('edits title and outcome in place: Enter saves, Escape discards, empty title is rejected', async () => {
@@ -805,8 +825,9 @@ describe('role overview', { timeout: 30_000 }, () => {
     expect(screen.getByRole('radio', { name: 'Aufgaben' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('searchbox', { name: 'Aufgaben durchsuchen' })).toHaveValue('')
     expect(rows()).toHaveLength(TOTAL)
-    const details = within(screen.getByRole('complementary', { name: 'Aufgabendetails' }))
-    expect(details.getByText('1.1')).toBeInTheDocument()
+    // Shown and highlighted in the matrix; the details stay closed.
+    expect(document.querySelector('tr[data-task-id="RACI-01-001"] > th')).toHaveClass('animate-row-flash')
+    expect(screen.queryByRole('complementary', { name: 'Aufgabendetails' })).toBeNull()
   })
 
   it('opens the role page from the column menu and returns to the matrix when searching', async () => {

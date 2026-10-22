@@ -12,7 +12,7 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import type { ComponentProps, KeyboardEvent, MouseEvent } from 'react'
+import type { ComponentProps, KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -80,7 +80,6 @@ interface RaciRowProps extends RowCallbacks {
 }
 
 
-const stopPropagation = (event: MouseEvent) => event.stopPropagation()
 
 // Backgrounds sit on the cells (not the row) so the sticky title column stays opaque.
 const cellClass =
@@ -163,8 +162,8 @@ export const RaciRow = memo(function RaciRow({
       ref={setRowRef}
       data-task-id={task.id}
       data-selected={selected}
-      onClick={() => onSelect(task.id)}
-      className={cn('group/row cursor-pointer', isDragging && 'relative z-20')}
+      // A click on the row does not open the details – only the button ▣ (or the row menu, Enter) does.
+      className={cn('group/row', isDragging && 'relative z-20')}
       style={{
         transform: CSS.Translate.toString(transform),
         transition,
@@ -196,7 +195,6 @@ export const RaciRow = memo(function RaciRow({
             {...listeners}
             tabIndex={-1}
             disabled={!sortable}
-            onClick={stopPropagation}
             aria-label={`„${task.title}“ verschieben`}
             title={sortable ? 'Zum Sortieren ziehen' : 'Sortieren ist nur ohne Suche und Filter möglich'}
             className="ml-0.5 flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/60 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
@@ -284,18 +282,15 @@ export const RaciRow = memo(function RaciRow({
                 </TooltipContent>
               </Tooltip>
             )}
-            {/* Only while the row is hovered (a click on the row opens the details anyway). */}
+            {/* The way to the details; shown while the row is hovered (always on touch screens). */}
             <Button
               variant="ghost"
               size="icon-sm"
-              className="shrink-0 text-muted-foreground/70 opacity-0 group-hover/row:opacity-100 hover:text-foreground"
+              className="shrink-0 text-muted-foreground/70 opacity-0 group-hover/row:opacity-100 hover:text-foreground pointer-coarse:opacity-100"
               aria-label={`Details zu „${task.title}“`}
               title="Details öffnen"
               tabIndex={-1}
-              onClick={(event) => {
-                event.stopPropagation()
-                onSelect(task.id)
-              }}
+              onClick={() => onSelect(task.id)}
             >
               <PanelRightOpenIcon />
             </Button>
@@ -307,7 +302,6 @@ export const RaciRow = memo(function RaciRow({
           key={role.id}
           data-col={index}
           className={cn(cellClass, 'px-1.5 text-center', compact ? 'py-0.5' : 'py-2', highlighted && 'animate-row-flash', lineClass)}
-          onClick={stopPropagation}
         >
           <RaciCell
             inGrid
@@ -324,7 +318,6 @@ export const RaciRow = memo(function RaciRow({
       ))}
       <td
         className={cn(cellClass, 'px-1 text-center', compact ? 'py-0.5' : 'py-2', highlighted && 'animate-row-flash', lineClass)}
-        onClick={stopPropagation}
       >
         <RowMenu
           task={task}
@@ -522,8 +515,7 @@ function StatusMenu({
   )
 
   return (
-    // Clicks (also from the portaled menu) must not select the row.
-    <span className="max-w-full" onClick={stopPropagation}>
+    <span className="max-w-full">
       {active ? (
         <DropdownMenu defaultOpen>
           <DropdownMenuTrigger asChild>{trigger()}</DropdownMenuTrigger>

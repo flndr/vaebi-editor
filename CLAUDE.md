@@ -66,7 +66,8 @@ npm run build:single   # dist-single/vaebi-editor.html (Einzeldatei, läuft übe
 - **Code:** Kommentare und Testnamen auf Englisch, wie im bestehenden Code.
 - **Ruhige Oberfläche:** Der Nutzer empfindet zu viele dauerhaft sichtbare Elemente als überladen. Neues lieber in Tooltips, Menüs, Legende oder Detailbereiche legen. Beispiele:
   - Aufgabenzeilen zeigen Status-Chip und Streifen nur, wenn der Status vom Standardstatus (`getDefaultTaskStatus`) abweicht; geändert wird er sonst über „Status ›“ im Zeilenmenü.
-  - Der Knopf ▣ (Details) in der Aufgabenzeile erscheint nur beim Überfahren der Zeile; ein Klick auf die Zeile öffnet die Details ohnehin.
+  - Der Knopf ▣ (Details) in der Aufgabenzeile erscheint nur beim Überfahren der Zeile (Touch: immer).
+- **Details nur bewusst öffnen:** ▣, „Details anzeigen“ im Zeilenmenü, Enter auf der Aufgabe. Kein Klick-Handler an der Zeile; Anlegen, Springen zu einer Aufgabe und „Anzeigen“ heben nur hervor (`flash`), statt `selectedTaskId` zu setzen. Der Nutzer öffnete die Details sonst ständig aus Versehen.
   - Das Menü ⋮ der Themenbereiche in der Seitenleiste liegt über der Anzahl und erscheint erst beim Überfahren, damit lange Namen ihre Breite behalten.
 - **Dunkelmodus:** Jede Farbe braucht eine `dark:`-Variante; im Hell- und Dunkelmodus prüfen. Einzige Ausnahme: das Blatt in `ConfluencePreview` bleibt hell, weil es eine Confluence-Seite abbildet.
 - **Umschalter** (Ansichten in der Kopfzeile, „Vorschau | Wiki-Markup“, Kürzel-Reiter) sind eine segmentierte Leiste: `<ToggleGroup spacing={0} className={SEGMENTED}>` mit `SEGMENTED_ITEM` aus `raci-styles.ts` – keine einzelnen umrandeten Knöpfe.
