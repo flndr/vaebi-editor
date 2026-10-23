@@ -1,11 +1,17 @@
 name: Release
 
-# Every push to main checks the app, builds the single HTML file and publishes it as a new
-# release ("Build <n>") – the file is the only asset that matters.
+# Every push to main checks the app, builds the single HTML file, runs the security checks
+# and publishes a new release ("Build <n>"): the file plus the three security reports.
+# A manual run with dry_run does everything except publishing.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Alles prüfen, aber kein Release veröffentlichen
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,7 +41,56 @@ jobs:
         env:
           VAEBI_BUILD: ${{ github.run_number }}
 
+      # Security checks with the same tool, rules snapshot and Semgrep version as a local
+      # `npm run scan`: flndr/sec-scan (private), read with the deploy key SEC_SCAN_DEPLOY_KEY.
+      # After updating rules or Semgrep there, move `ref` to the new commit.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: flndr/sec-scan
+          ref: 981aca147766121affe466a90ab05c30b8a71f67
+          ssh-key: ${{ secrets.SEC_SCAN_DEPLOY_KEY }}
+          persist-credentials: false
+          path: .sec-scan
+
+      - name: Install Semgrep and sec-scan
+        run: |
+          python3 -m venv "$RUNNER_TEMP/semgrep"
+          "$RUNNER_TEMP/semgrep/bin/pip" install --quiet --requirement .sec-scan/requirements.txt
+          echo "$RUNNER_TEMP/semgrep/bin" >> "$GITHUB_PATH"
+          echo "$GITHUB_WORKSPACE/.sec-scan" >> "$GITHUB_PATH"
+
+      # Scans the file that gets released. Open Semgrep findings stop the release;
+      # npm audit only reports.
+      - name: Security checks
+        id: security
+        run: scripts/security-reports.sh security-reports
+
+      - name: Security summary
+        if: ${{ !cancelled() && steps.security.outcome != 'skipped' }}
+        run: |
+          {
+            cat security-reports/status.md
+            for report in semgrep-source semgrep-dist npm-audit; do
+              if [ -f "security-reports/$report.md" ]; then
+                printf '\n<details><summary>%s.md</summary>\n\n' "$report"
+                cat "security-reports/$report.md"
+                printf '\n</details>\n'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          if ! git diff --quiet -- .semgrep/reports; then
+            echo "::warning title=Semgrep-Berichte veraltet::Die Berichte in .semgrep/reports/ weichen vom Ergebnis dieses Laufs ab. Lokal npm run scan und npm run scan:dist ausführen und committen."
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.security.outcome != 'skipped' }}
+        with:
+          name: security-reports
+          path: security-reports/
+          if-no-files-found: ignore
+
       - name: Publish release
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
@@ -53,12 +108,19 @@ jobs:
             echo
             echo "### Änderungen"
             git log --no-merges --format='- %s' -n 30 "$range"
+            echo
+            cat security-reports/status.md
+            echo
+            echo "Berichte unter „Assets“: \`semgrep-source.md\`, \`semgrep-dist.md\`, \`npm-audit.md\`."
           } > notes.md
+          files=(dist-single/vaebi-editor.html security-reports/semgrep-source.md
+                 security-reports/semgrep-dist.md security-reports/npm-audit.md)
           if gh release view "$tag" > /dev/null 2>&1; then
-            # Re-run of the same build: replace the file.
-            gh release upload "$tag" dist-single/vaebi-editor.html --clobber
+            # Re-run of the same build: replace the files and the notes.
+            gh release upload "$tag" "${files[@]}" --clobber
+            gh release edit "$tag" --notes-file notes.md
           else
-            gh release create "$tag" dist-single/vaebi-editor.html \
+            gh release create "$tag" "${files[@]}" \
               --target "$GITHUB_SHA" \
               --title "VAEBI-Editor · Build ${GITHUB_RUN_NUMBER} · ${date}" \
               --notes-file notes.md \

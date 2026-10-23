@@ -26,3 +26,7 @@ dist-ssr
 
 # The project uses npm (package-lock.json); a local pnpm install must not be committed.
 pnpm-lock.yaml
+
+# Release security checks: sec-scan checkout in CI, reports of scripts/security-reports.sh
+.sec-scan
+security-reports

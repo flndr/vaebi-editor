@@ -15,6 +15,10 @@ Bleiben offene Befunde, endet der Befehl mit Code 1. Die Berichte gehören ins R
 
 Bekannte Schwachstellen in npm-Paketen findet Semgrep nicht. Dafür gibt es `npm run scan:deps` (`npm audit` ohne Dev-Abhängigkeiten, braucht Netz).
 
+## Im Release
+
+Der Release-Workflow führt `scripts/security-reports.sh` mit demselben Werkzeug, denselben Regeln und derselben Semgrep-Version aus (aus dem privaten Repository `flndr/sec-scan`). Er prüft die Einzeldatei, die veröffentlicht wird, und hängt `semgrep-source.md`, `semgrep-dist.md` und `npm-audit.md` an das Release. Offene Befunde in einer der beiden Semgrep-Prüfungen verhindern das Release, `npm audit` meldet nur. Weichen die Berichte des Laufs von denen hier ab, warnt der Lauf: dann lokal neu scannen und die Berichte committen.
+
 ## Mit Befunden umgehen
 
 Für jeden offenen Befund im Bericht gibt es drei Möglichkeiten:

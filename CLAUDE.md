@@ -17,7 +17,7 @@ npm run scan:dist      # baut die Einzeldatei und prüft sie → .semgrep/report
 npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht Netz)
 ```
 
-- **Fertig** heißt: typecheck, lint, test, build und build:single sind grün.
+- **Fertig** heißt: typecheck, lint, test, build und build:single sind grün. Vor einem Push auf `main` außerdem `npm run scan` und `npm run scan:dist` ohne offene Befunde – sonst gibt es kein Release.
 - Nur npm verwenden; keine `pnpm-lock.yaml` oder `yarn.lock` anlegen.
 
 ## Architektur
@@ -112,6 +112,8 @@ Auf „Sicherheitsprüfung“, „Security-Check“ o. Ä. hin:
 
 Die Berichte in `.semgrep/reports/` schreibt nur `sec-scan`, nie von Hand. Einzelheiten: [.semgrep/README.md](.semgrep/README.md).
 
+Jedes Release prüft genauso (siehe „Veröffentlichung“). `scripts/security-reports.sh` nach `npm run build:single` liefert lokal dieselben Berichte und dieselbe Zusammenfassung wie das Release.
+
 ## Arbeitsweise mit dem Nutzer
 
 - **Sprache:** Antworten in der Sprache, in der der Nutzer schreibt (Deutsch oder Englisch), knapp. Am Ende sagen, was geprüft wurde und was noch nicht committet ist.
@@ -130,7 +132,10 @@ Die Berichte in `.semgrep/reports/` schreibt nur `sec-scan`, nie von Hand. Einze
 ## Veröffentlichung
 
 - **Repository:** privat auf GitHub, `flndr/vaebi-editor`, Zweig `main`.
-- **Releases:** Jeder Push auf `main` startet `.github/workflows/release.yml`: `npm ci`, typecheck, lint, test, `build:single`, dann ein Release „Build N“ mit `vaebi-editor.html` als einziger Datei und den Commit-Nachrichten des Pushs. Schlägt ein Schritt fehl, gibt es kein Release.
+- **Releases:** Jeder Push auf `main` startet `.github/workflows/release.yml`: `npm ci`, typecheck, lint, test, `build:single`, Sicherheitsprüfung (`scripts/security-reports.sh`), dann ein Release „Build N“. Es enthält `vaebi-editor.html` und die Berichte `semgrep-source.md`, `semgrep-dist.md` und `npm-audit.md`; die Notizen nennen die Commit-Nachrichten des Pushs und je Prüfung eine Zeile „Sicherheitsprüfung“. Schlägt ein Schritt fehl oder meldet Semgrep offene Befunde, gibt es kein Release; `npm audit` meldet nur.
+  - Die Prüfung nutzt das private Repository `flndr/sec-scan` (Werkzeug, Regel-Snapshot, Semgrep-Version in `requirements.txt`), festgelegt auf einen Commit (`ref` im Workflow), gelesen über den Deploy-Key im Secret `SEC_SCAN_DEPLOY_KEY`. Nach neuen Regeln oder einer neuen Semgrep-Version dort pushen und `ref` nachziehen.
+  - Weichen die Berichte des Laufs von `.semgrep/reports/` ab, warnt der Lauf („Semgrep-Berichte veraltet“): lokal scannen und committen.
+  - Testlauf ohne Release: `gh workflow run release.yml --ref <zweig> -f dry_run=true`. Die Berichte stehen in der Zusammenfassung des Laufs und im Artefakt `security-reports` (auch bei einem gestoppten Release).
 - **Name:** „VAEBI-Editor“ steht nur in `src/lib/app-name.ts` (plus `index.html`, Einzeldateiname in `vite.config.ts`, `package.json`). Die `localStorage`-Schlüssel `raci-editor/…` nie umbenennen – sonst sind gespeicherte Daten der Nutzer weg.
 - **Windows-Symbol** `docs/vaebi-editor.ico` (16–256 px) ist aus `src/assets/app-icon.svg` erzeugt: mit Chromium im hellen Farbschema je Größe als PNG gerendert (ImageMagick versteht die `oklch`-Farben nicht), dann mit `magick … vaebi-editor.ico` zusammengefügt. Bei einem geänderten App-Symbol neu erzeugen.
 - **README-Bilder** liegen in `docs/screenshots/` (aufgenommen mit `beispiele/website-relaunch.json`, nie mit Nutzerdaten); bei sichtbaren Änderungen neu aufnehmen.
