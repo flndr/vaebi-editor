@@ -1,0 +1,18 @@
+# Semgrep settings for this project, used by `sec-scan` (~/git/sec-scan).
+# Rule packs are files in ~/git/sec-scan/rules; refresh them with `sec-scan update-rules`.
+# Project-specific rules: Semgrep rule files in .semgrep/rules/*.yml (used by both scans).
+# Accepted findings: .semgrep/waivers.toml. Reports: .semgrep/reports/.
+
+[source]
+# `sec-scan source`: scans the codebase. Paths to skip go in .semgrepignore.
+packs = ["default", "secrets", "react", "github-actions"]
+exclude_rules = []   # rule names or full ids that should never run on this project
+
+[dist]
+# `sec-scan dist [--build]`: scans the build output. Taint rules are left out, as they
+# can't follow data through bundled, minified code and are very slow on it.
+build = "npm run build:single"   # run first by `sec-scan dist --build`
+paths = ["dist-single/vaebi-editor.html"]   # files or folders, relative to the project
+packs = ["default", "secrets"]
+# Rules that take minutes on bundled code and don't apply to it.
+exclude_rules = ["unknown-value-with-script-tag", "using-http-server"]

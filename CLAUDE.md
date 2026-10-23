@@ -12,6 +12,9 @@ npm run lint           # oxlint
 npm test               # vitest run (jsdom)
 npm run build
 npm run build:single   # dist-single/vaebi-editor.html (Einzeldatei, läuft über file://)
+npm run scan           # Semgrep-Prüfung des Quellcodes → .semgrep/reports/source.md
+npm run scan:dist      # baut die Einzeldatei und prüft sie → .semgrep/reports/dist.md
+npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht Netz)
 ```
 
 - **Fertig** heißt: typecheck, lint, test, build und build:single sind grün.
@@ -91,6 +94,23 @@ npm run build:single   # dist-single/vaebi-editor.html (Einzeldatei, läuft übe
   Gibt es mehrere gleichnamige Elemente, mit `within(…)` eingrenzen (z. B. `screen.getByRole('main')`).
 - Radix-Untermenüs brauchen in jsdom die Tastatur.
 - Jedes neue Verhalten bekommt einen Test. Bei geänderten UI-Texten die Tests mitziehen. Erwartete Zahlen aus der Fixture berechnen, nicht schätzen.
+
+## Sicherheitsprüfung
+
+Auf „Sicherheitsprüfung“, „Security-Check“ o. Ä. hin:
+
+1. `npm run scan` und `npm run scan:dist` ausführen, immer beide. Code 1 heißt „offene Befunde“, Code 2 Werkzeug- oder Build-Fehler. Fehlt `sec-scan`, abbrechen und auf `~/git/sec-scan/README.md` verweisen; nichts nachinstallieren, kein `semgrep --config auto`.
+2. `.semgrep/reports/source.md` und `dist.md` lesen und jeden offenen Befund im Code nachvollziehen: echtes Problem, nicht ausgelieferter Code oder Fehlalarm? Befunde in der Einzeldatei der Stelle im Quellcode zuordnen.
+3. **Abhängigkeiten** prüfen (braucht Netz):
+   - `npm run scan:deps` prüft die Pakete, die in der Einzeldatei landen. Treffer dort sind ernst.
+   - Danach `npm audit` für alle Pakete. Treffer in Dev-Abhängigkeiten betreffen nur Entwicklungs- und Build-Rechner, außer der ausgelieferte Code importiert das Paket. `tailwindcss` und `shadcn` liefern nur CSS über `src/index.css`.
+   - Nie `npm audit fix --force`. Paket-Updates nur nach Rückfrage.
+4. **Echte Probleme** beheben (mit Test, „Fertig“ wie oben), dann die Prüfungen wiederholen.
+5. **Ausnehmen** (`.semgrepignore`) oder **akzeptieren** (`.semgrep/waivers.toml`) nur nach Rückfrage. Ein Waiver braucht `reason` und `added`, möglichst auch `contains`; für die Einzeldatei ein eigener Eintrag mit `scan = "dist"`.
+6. Abgelaufene oder ins Leere zeigende Waiver und „Scan problems“ aus den Berichten ansprechen.
+7. Abschließend berichten: Befunde je Prüfung (Quellcode, Einzeldatei, Abhängigkeiten), Behobenes, offene Entscheidungen.
+
+Die Berichte in `.semgrep/reports/` schreibt nur `sec-scan`, nie von Hand. Einzelheiten: [.semgrep/README.md](.semgrep/README.md).
 
 ## Arbeitsweise mit dem Nutzer
 

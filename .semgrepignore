@@ -1,0 +1,21 @@
+# Paths Semgrep skips when scanning this project's source (`sec-scan source`).
+# Same syntax as .gitignore; files ignored by git are skipped anyway.
+# This file replaces Semgrep's built-in skip list, so the useful parts are repeated here.
+
+# sec-scan's own files (the reports quote flagged code)
+.semgrep/
+
+# Dependencies and build output (scan build output with `sec-scan dist`)
+node_modules/
+dist/
+build/
+target/
+vendor/
+.venv/
+*.min.js
+
+# Tests and test helpers (src/test/) don't ship
+**/*.test.*
+**/*.spec.*
+test/
+tests/

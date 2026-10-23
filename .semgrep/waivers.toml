@@ -1,0 +1,26 @@
+# Accepted Semgrep findings for this project. A waived finding stays in the report, in
+# its own section with the reason, but no longer counts as open.
+#
+# [[waiver]]
+# rule     = "github-actions-mutable-action-tag"  # rule name or full rule id
+# path     = ".github/workflows/*.yml"            # file; * and ? wildcards allowed
+# contains = "actions/checkout"                   # optional: text the flagged code contains
+# reason   = "Why this is acceptable"
+# added    = 2026-10-23
+# expires  = 2027-04-23                           # optional: the finding is open again after
+# scan     = "dist"                               # optional: "source" (default), "dist" or "both"
+
+[[waiver]]
+rule     = "prototype-pollution-loop"
+path     = "src/features/raci/raci.validation.ts"
+contains = "current[String(key)]"
+reason   = "valueAtPath only reads values along a path and never assigns, so it can't pollute a prototype"
+added    = 2026-10-23
+
+[[waiver]]
+rule     = "prototype-pollution-loop"
+path     = "dist-single/vaebi-editor.html"
+contains = "[String("
+reason   = "Bundled copy of valueAtPath (src/features/raci/raci.validation.ts): read-only lookup, no assignment"
+added    = 2026-10-23
+scan     = "dist"

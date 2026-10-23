@@ -212,12 +212,17 @@ npm run dev        # Entwicklungsserver, http://localhost:5173
 | `npm run build` | Produktions-Build nach `dist/` |
 | `npm run build:single` | Die Einzeldatei `dist-single/vaebi-editor.html` |
 | `npm run preview` | Produktions-Build lokal ausliefern |
+| `npm run scan` | Sicherheitsprüfung des Quellcodes mit Semgrep |
+| `npm run scan:dist` | Einzeldatei bauen und mit Semgrep prüfen |
+| `npm run scan:deps` | Ausgelieferte Abhängigkeiten auf bekannte Schwachstellen prüfen (`npm audit`) |
 
 **Einzeldatei:** `npm run build:single` bettet JavaScript, CSS, Schriftart und Favicon in eine HTML-Datei ein. Sie läuft ohne Server direkt im Browser (`file://`), kann per E-Mail weitergegeben oder auf einem Laufwerk abgelegt werden und lädt nichts aus dem Netz nach.
 
 **Releases:** Jeder Push auf `main` startet den Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml). Er prüft alles (Typen, Lint, Tests), baut die Einzeldatei und veröffentlicht sie als neues Release „Build N“ mit den Commit-Nachrichten des Pushs. Der Link [`releases/latest/download/vaebi-editor.html`](https://github.com/flndr/vaebi-editor/releases/latest/download/vaebi-editor.html) zeigt immer auf die neueste Datei.
 
 Unter Windows funktioniert alles genauso. Die `.gitattributes` hält die Zeilenenden auch in Windows-Checkouts bei LF, damit die Tests, die Exporte Byte für Byte mit der Ausgangsdatei vergleichen, nicht an CRLF scheitern.
+
+**Sicherheitsprüfung:** `npm run scan` und `npm run scan:dist` prüfen Quellcode und Einzeldatei offline mit [Semgrep CE](https://semgrep.dev). Die Ergebnisse stehen in `.semgrep/reports/`. Voraussetzung ist das lokal installierte Werkzeug `sec-scan`; Einstellungen und der Umgang mit Befunden stehen in [.semgrep/README.md](.semgrep/README.md). `npm run scan:deps` prüft die Abhängigkeiten, die in der Einzeldatei landen, auf bekannte Schwachstellen (braucht Netz).
 
 ### Projektstruktur
 
