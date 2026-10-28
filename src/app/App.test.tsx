@@ -1031,6 +1031,36 @@ describe('documentation for Confluence', { timeout: 30_000 }, () => {
     expect(screen.getByRole('textbox', { name: 'Wiki-Markup der Seite' })).toBeInTheDocument()
   })
 
+  it('adds the matrix and the tasks per role from the menu „Inhalt“ and remembers the choice', async () => {
+    const { user, unmount } = setup()
+    await openDocs(user)
+    const preview = () => within(screen.getByRole('article', { name: `Vorschau: ${PAGE}` }))
+    expect(preview().queryByRole('heading', { level: 2, name: 'Matrix' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /^Inhalt: Je Aufgabe/ }))
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: /^Matrix/ }))
+    await user.click(screen.getByRole('menuitemcheckbox', { name: /^Aufgaben je Rolle/ }))
+    // The last part cannot be switched off.
+    await user.click(screen.getByRole('menuitemcheckbox', { name: /^Je Aufgabe/ }))
+    expect(screen.getByRole('menuitemcheckbox', { name: /^Matrix/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('menuitemcheckbox', { name: /^Je Aufgabe/ })).toHaveAttribute('aria-checked', 'false')
+    await user.keyboard('{Escape}')
+
+    expect(preview().getByRole('heading', { level: 2, name: 'Matrix' })).toBeInTheDocument()
+    expect(preview().getByRole('heading', { level: 3, name: '1 Planung und Steuerung' })).toBeInTheDocument()
+    expect(preview().getByRole('heading', { level: 2, name: 'Aufgaben je Rolle' })).toBeInTheDocument()
+    expect(preview().getByRole('heading', { level: 3, name: 'Geschäftsführung (GF)' })).toBeInTheDocument()
+    expect(preview().queryByRole('heading', { level: 3, name: `1.1 ${TASK}` })).toBeNull()
+    expect(screen.getByRole('button', { name: /^Inhalt: Matrix, Aufgaben je Rolle/ })).toBeInTheDocument()
+    expect(localStorage.getItem('raci-editor/ui/docs-matrix')).toBe('1')
+    expect(localStorage.getItem('raci-editor/ui/docs-tasks')).toBe('0')
+
+    unmount()
+    const again = setup()
+    await openDocs(again.user)
+    expect(within(screen.getByRole('article')).getByRole('heading', { level: 2, name: 'Matrix' })).toBeInTheDocument()
+  })
+
   it('follows the selected Themenbereich; the search leads back to the tasks', async () => {
     const { user } = setup()
     await openDocs(user)

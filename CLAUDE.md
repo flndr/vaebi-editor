@@ -37,7 +37,7 @@ npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht N
 - **Rollen:** `RolesView` (Übersicht), `RolePage` (Rollenseite), `RoleDistributionBar`, `ViewSwitch` (in der Kopfzeile; `ViewTabBar` ist die Leiste am unteren Rand des Telefons).
 - **Layouts:** `useLayout()` in `src/hooks/use-layout.ts` liefert `'phone' | 'tablet' | 'desktop'` (< 768, < 1280, ab 1280 px). `App.tsx` wählt danach: Telefon `StackedRows` (ein Block je Aufgabe, `RaciCell` mit `appearance="letters"` und `className`), Bogen von unten für Details, Menü ⋯ (`AppMenuSheet`) und Legende; Tablet `RaciTable` mit `dense`, Seitenleiste als Rail (hochkant), Seitenfenster von rechts; Desktop unverändert. `AppHeader` bekommt `layout`. Die Legende (`Legend.tsx`, `LegendContent`) ist am Schreibtisch in der Seitenleiste (`showLegend`), sonst im Menü ⋯.
 - **PWA:** `pwa.ts` (Wurzel, Vite-Plugin ohne Bibliothek) erzeugt im gehosteten Build `manifest.webmanifest` und `sw.js` (Precache des ganzen Builds, Seite „network first“, alte Caches weg); `src/lib/pwa.ts` registriert den Worker nur mit `__APP_PWA__` (nicht in der Einzeldatei) und `import.meta.env.PROD`. `base: './'` im Build, damit ein Unterordner geht. Symbole in `public/icons/` (siehe „Veröffentlichung“).
-- **Dokumentation:** `DocsView` (Seitentitel, Kopieren, Vorschau oder Markup) und `ConfluencePreview` (Confluence-Aussehen; `bare` für den Druck).
+- **Dokumentation:** `DocsView` (Seitentitel, Kopieren, Vorschau oder Markup), `DocsContentMenu` („Inhalt ▾“: Matrix, Je Aufgabe, Aufgaben je Rolle → `DocContent`, drei `usePersistentFlag` in `App.tsx`) und `ConfluencePreview` (Confluence-Aussehen; `bare` für den Druck). `buildDocPage(doc, sections, now, content)` – ohne `content` bleibt die Seite wie bisher (Tests vergleichen das Markup).
 - **Vergleich und Druck:** `CompareView` (Ansicht `'compare'`, aus dem Menü ⋯, nicht im Umschalter), `PrintDialog` (Matrix/je Aufgabe) und `PrintJob`.
   - `PrintJob` rendert in einen eigenen Container neben der App, setzt für die Dauer des Drucks `data-theme="light"` und ruft `window.print()`; `index.css` blendet beim Druck alles andere aus.
   - Seitenformate über benannte Seiten: `[page:matrix]` (A4 quer), `[page:portrait]`.
@@ -163,6 +163,6 @@ Jedes Release prüft genauso (siehe „Veröffentlichung“). `scripts/security-
   - hierarchische Ziele (Zweig `ziele`),
   - benannte Entscheidung (`decisionSubject`),
   - Rollenprofil als Seitenleiste,
-  - Confluence-Export als Matrix oder mit Rollenseiten (gewünscht: ein Block je Aufgabe).
+  - Confluence-Export als eigene Seite je Rolle (Matrix und „Aufgaben je Rolle“ gibt es seit Oktober 2026 als wählbare Abschnitte derselben Seite, `DocContent` in `raci.docs`).
 
   Siehe `instructions.md` Abschnitt 13. Nicht ohne Rücksprache wieder einführen.

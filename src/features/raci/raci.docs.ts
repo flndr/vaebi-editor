@@ -1,7 +1,7 @@
 import { APP_NAME } from '@/lib/app-name'
 import { ASSIGNMENT_RULES, LETTER_TEXTS } from './raci.letters'
 import { sectionNumber, taskNumber } from './raci.numbering'
-import { holdersOf } from './raci.roles'
+import { holdersOf, roleLetters, roleTasksByLetter } from './raci.roles'
 import type { ResponsibilityLetter } from './raci.roles'
 import type { RaciDocument, RaciRole, RaciSection, RaciTask } from './raci.types'
 
@@ -31,6 +31,18 @@ export interface DocPage {
   title: string
   blocks: DocBlock[]
 }
+
+/** Which parts the page contains; by default one block per task (the original export). */
+export interface DocContent {
+  /** The matrix as a table per Themenbereich (tasks as rows, roles as columns). */
+  matrix?: boolean
+  /** One block per task with the five questions. */
+  tasks?: boolean
+  /** Per role: a table of its tasks per letter. */
+  roles?: boolean
+}
+
+export const DEFAULT_DOC_CONTENT: Required<DocContent> = { matrix: false, tasks: true, roles: false }
 
 /** The five questions per task, in the order the business side reads them. */
 export const TASK_QUESTIONS: { letter: ResponsibilityLetter; label: string }[] = [
@@ -91,11 +103,74 @@ function taskBlocks(doc: RaciDocument, task: RaciTask): DocBlock[] {
   return blocks
 }
 
+/** The letters of a role in a task as badges; an empty cell if none. */
+function roleCell(task: RaciTask, roleId: string): DocInline[] {
+  return roleLetters(task, roleId).map(badge)
+}
+
+/** The matrix: under "Matrix" one table per Themenbereich – tasks as rows, roles (Kürzel) as columns. */
+function matrixBlocks(doc: RaciDocument, sections: readonly RaciSection[]): DocBlock[] {
+  const blocks: DocBlock[] = [{ kind: 'heading', level: 2, text: 'Matrix' }]
+  for (const section of sections) {
+    blocks.push({ kind: 'heading', level: 3, text: `${sectionHeading(doc, section)}` })
+    if (section.tasks.length === 0) {
+      blocks.push({ kind: 'paragraph', content: [text('Keine Aufgaben.')] })
+      continue
+    }
+    blocks.push({
+      kind: 'table',
+      header: ['Aufgabe', ...doc.roles.map((role) => role.id)],
+      rows: section.tasks.map((task) => [
+        [text(`${taskNumber(task.id)} ${task.title}`)],
+        ...doc.roles.map((role) => roleCell(task, role.id)),
+      ]),
+    })
+  }
+  return blocks
+}
+
 /**
- * The documentation as one Confluence page: status, legend and roles, then every task of the
- * Themenbereiche in scope with who decides, is accountable, executes, advises and is informed.
+ * Per role: heading with name and Kürzel, its description, then a table with the five questions as
+ * rows and the role's tasks (numbers and titles, one per line) in the cell.
  */
-export function buildDocPage(doc: RaciDocument, sections: readonly RaciSection[], now: Date = new Date()): DocPage {
+function roleBlocks(doc: RaciDocument, sections: readonly RaciSection[]): DocBlock[] {
+  const blocks: DocBlock[] = [{ kind: 'heading', level: 2, text: 'Aufgaben je Rolle' }]
+  for (const role of doc.roles) {
+    blocks.push({ kind: 'heading', level: 3, text: roleLabel(role) })
+    if (role.description?.trim()) blocks.push({ kind: 'paragraph', content: [text(role.description.trim())] })
+    const byLetter = roleTasksByLetter(sections, role.id)
+    blocks.push({
+      kind: 'table',
+      rowHeaders: true,
+      rows: TASK_QUESTIONS.map(({ letter, label }) => [
+        [badge(letter), text(` ${label}`)],
+        byLetter[letter].length > 0
+          ? [text(byLetter[letter].map(({ task }) => `${taskNumber(task.id)} ${task.title}`).join('\n'))]
+          : [text('–')],
+      ]),
+    })
+  }
+  return blocks
+}
+
+/** "1 Planung und Steuerung" – the number of the Themenbereich as in the app. */
+function sectionHeading(doc: RaciDocument, section: RaciSection): string {
+  const number = sectionNumber(section.id, doc.sections.findIndex((entry) => entry.id === section.id))
+  return `${number} ${section.title}`
+}
+
+/**
+ * The documentation as one Confluence page: status, legend and roles, then – as chosen – the matrix
+ * per Themenbereich, every task with who decides, is accountable, executes, advises and is informed,
+ * and the tasks per role.
+ */
+export function buildDocPage(
+  doc: RaciDocument,
+  sections: readonly RaciSection[],
+  now: Date = new Date(),
+  content: DocContent = DEFAULT_DOC_CONTENT,
+): DocPage {
+  const { matrix, tasks, roles } = { ...DEFAULT_DOC_CONTENT, ...content }
   const stand = [
     doc.version.trim() && `Version ${doc.version.trim()}`,
     doc.status.trim(),
@@ -137,12 +212,17 @@ export function buildDocPage(doc: RaciDocument, sections: readonly RaciSection[]
     },
   ]
 
-  for (const section of sections) {
-    const number = sectionNumber(section.id, doc.sections.findIndex((entry) => entry.id === section.id))
-    blocks.push({ kind: 'heading', level: 2, text: `${number} ${section.title} (${tasksLabel(section.tasks.length)})` })
-    if (section.tasks.length === 0) blocks.push({ kind: 'paragraph', content: [text('Keine Aufgaben.')] })
-    for (const task of section.tasks) blocks.push(...taskBlocks(doc, task))
+  if (matrix) blocks.push(...matrixBlocks(doc, sections))
+
+  if (tasks) {
+    for (const section of sections) {
+      blocks.push({ kind: 'heading', level: 2, text: `${sectionHeading(doc, section)} (${tasksLabel(section.tasks.length)})` })
+      if (section.tasks.length === 0) blocks.push({ kind: 'paragraph', content: [text('Keine Aufgaben.')] })
+      for (const task of section.tasks) blocks.push(...taskBlocks(doc, task))
+    }
   }
+
+  if (roles) blocks.push(...roleBlocks(doc, sections))
 
   return { title: docPageTitle(doc), blocks }
 }

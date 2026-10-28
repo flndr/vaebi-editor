@@ -11,7 +11,7 @@ import { RoleFilter } from '@/components/RoleFilter'
 import { RolePage } from '@/components/RolePage'
 import { RolesView } from '@/components/RolesView'
 import { Sidebar } from '@/components/Sidebar'
-import { DocsModeSwitch, DocsView } from '@/components/DocsView'
+import { DocsContentMenu, DocsModeSwitch, DocsView } from '@/components/DocsView'
 import { StackedRows } from '@/components/StackedRows'
 import { StatusFilter } from '@/components/StatusFilter'
 import { StructureDialogs } from '@/components/StructureDialogs'
@@ -89,6 +89,11 @@ export function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = usePersistentFlag('raci-editor/ui/sidebar-collapsed')
   const [compactRows, setCompactRows] = usePersistentFlag('raci-editor/ui/compact-rows')
   const [docsMarkup, setDocsMarkup] = usePersistentFlag('raci-editor/ui/docs-markup')
+  // Parts of the Confluence page; by default one block per task (the original export).
+  const [docsMatrix, setDocsMatrix] = usePersistentFlag('raci-editor/ui/docs-matrix', false)
+  const [docsTasks, setDocsTasks] = usePersistentFlag('raci-editor/ui/docs-tasks', true)
+  const [docsRoles, setDocsRoles] = usePersistentFlag('raci-editor/ui/docs-roles', false)
+  const docsContent = useMemo(() => ({ matrix: docsMatrix, tasks: docsTasks, roles: docsRoles }), [docsMatrix, docsTasks, docsRoles])
   const [collapsedList, setCollapsedList] = usePersistentList('raci-editor/ui/collapsed-sections')
   const collapsedSectionIds = useMemo(() => new Set(collapsedList), [collapsedList])
   const theme = useTheme()
@@ -498,14 +503,24 @@ export function App() {
     )
 
   const docsSwitch = view === 'docs' && (
-    <DocsModeSwitch mode={docsMarkup ? 'markup' : 'preview'} onChange={(mode) => setDocsMarkup(mode === 'markup')} />
+    <div className="flex flex-wrap items-center gap-2">
+      <DocsContentMenu
+        content={docsContent}
+        onChange={(next) => {
+          setDocsMatrix(next.matrix)
+          setDocsTasks(next.tasks)
+          setDocsRoles(next.roles)
+        }}
+      />
+      <DocsModeSwitch mode={docsMarkup ? 'markup' : 'preview'} onChange={(mode) => setDocsMarkup(mode === 'markup')} />
+    </div>
   )
 
   const content =
     view === 'compare' ? (
       <CompareView current={doc} />
     ) : view === 'docs' ? (
-      <DocsView doc={doc} sections={scopeSections} mode={docsMarkup ? 'markup' : 'preview'} />
+      <DocsView doc={doc} sections={scopeSections} mode={docsMarkup ? 'markup' : 'preview'} content={docsContent} />
     ) : view === 'roles' && selectedRole && selectedRoleStats ? (
       <RolePage
         role={selectedRole}

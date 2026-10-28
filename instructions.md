@@ -145,9 +145,9 @@ Regeln:
 
 ### 5.6 Dokumentation für Confluence
 
-Die Ansicht „Dokumentation“ erzeugt **eine Confluence-Seite** im Format **Confluence-Wiki-Markup** (einfügen über „Einfügen › Markup › Confluence-Wiki“). Gedacht für Leserinnen und Leser ohne die App: **pro Aufgabe** steht, wer entscheidet, wer verantwortet, wer ausführt, wer berät und wer informiert wird.
+Die Ansicht „Dokumentation“ erzeugt **eine Confluence-Seite** im Format **Confluence-Wiki-Markup** (einfügen über „Einfügen › Markup › Confluence-Wiki“). Gedacht für Leserinnen und Leser ohne die App: **pro Aufgabe** steht, wer entscheidet, wer verantwortet, wer ausführt, wer berät und wer informiert wird. Wahlweise kommen die Matrix als Tabelle und die Aufgaben je Rolle dazu.
 
-- **Kopf der Karte:** „Dokumentation“, Unterzeile „Confluence-Wiki-Markup · <Umfang>“, rechts der Umschalter **„Vorschau | Wiki-Markup“** (gemerkt).
+- **Kopf der Karte:** „Dokumentation“, Unterzeile „Confluence-Wiki-Markup · <Umfang>“, rechts das Menü **„Inhalt ▾“** (Häkchen „Matrix“, „Je Aufgabe“, „Aufgaben je Rolle“; mindestens eines bleibt an; der Knopf nennt die Auswahl; gemerkt unter `raci-editor/ui/docs-matrix|docs-tasks|docs-roles`, Standard nur „Je Aufgabe“) und der Umschalter **„Vorschau | Wiki-Markup“** (gemerkt).
 - Darunter der vorgeschlagene **Seitentitel** (= Dokumenttitel) mit Kopierknopf und **„Markup kopieren“** (Zwischenablage, mit Ausweichweg; Bestätigung als Hinweis).
 - **Vorschau:** die Seite im Aussehen von Confluence (weißes Blatt, auch im Dunkelmodus – bewusste Ausnahme, weil sie Confluence abbildet).
 - **Wiki-Markup:** schreibgeschütztes Textfeld zum Markieren und Kopieren, darunter der Weg zum Einfügen in Confluence.
@@ -156,10 +156,12 @@ Die Ansicht „Dokumentation“ erzeugt **eine Confluence-Seite** im Format **Co
   2. Inhaltsverzeichnis (`{toc:maxLevel=2}`), also nur Legende, Rollen und Themenbereiche.
   3. Legende (Kürzel als farbiger Status-Badge, Bedeutung, Erklärung) und Zuordnungsregeln.
   4. Rollen (Name, Kürzel, Beschreibung).
-  5. Je Themenbereich eine Überschrift mit Nummer und Anzahl („1 Planung und Steuerung (6 Aufgaben)“), darunter **je Aufgabe** eine Überschrift mit Nummer („1.2 …“), ggf. „Ergebnis:“ und „Beschreibung:“, und eine Tabelle mit fünf Zeilen in dieser Reihenfolge: **Entscheidet (E), Verantwortet (V), Führt aus (A), Berät (B), Wird informiert (I)**. Die linke Spalte ist eine graue Beschriftung mit farbigem Kürzel, rechts stehen die Rollen ausgeschrieben („Geschäftsführung (GF)“), ohne Rolle „–“.
+  5. **Matrix** (nur mit Häkchen): Überschrift „Matrix“, darunter je Themenbereich eine Unterüberschrift mit Nummer („1 Planung und Steuerung“) und eine Tabelle – Spalten „Aufgabe“ und die Kürzel der Rollen, je Aufgabe eine Zeile mit Nummer und Bezeichnung und in den Zellen die Badges der Kürzel (V, A, E, B, I; V/A + E als „V A E“), leere Zellen leer; ohne Aufgaben „Keine Aufgaben.“
+  6. **Je Aufgabe** (Standard): Je Themenbereich eine Überschrift mit Nummer und Anzahl („1 Planung und Steuerung (6 Aufgaben)“), darunter **je Aufgabe** eine Überschrift mit Nummer („1.2 …“), ggf. „Ergebnis:“ und „Beschreibung:“, und eine Tabelle mit fünf Zeilen in dieser Reihenfolge: **Entscheidet (E), Verantwortet (V), Führt aus (A), Berät (B), Wird informiert (I)**. Die linke Spalte ist eine graue Beschriftung mit farbigem Kürzel, rechts stehen die Rollen ausgeschrieben („Geschäftsführung (GF)“), ohne Rolle „–“.
+  7. **Aufgaben je Rolle** (nur mit Häkchen): Überschrift „Aufgaben je Rolle“, darunter je Rolle eine Unterüberschrift „Name (Kürzel)“, ihre Beschreibung und eine Tabelle mit denselben fünf Zeilen (Entscheidet, Verantwortet, Führt aus, Berät, Wird informiert); rechts die Aufgaben der Rolle mit Nummer und Bezeichnung, eine je Zeile (im Markup `\\`), ohne Aufgabe „–“. Eine Aufgabe mit V/A steht unter Verantwortet und unter Führt aus.
 - Badge-Farben: V rot, A blau, E grün, B und I grau (`{status:colour=…|title=…}`).
 - Nutzertexte werden so maskiert, dass sie wörtlich erscheinen (keine ungewollte Formatierung, keine Emoticons wie „(i)“, Bindestriche in Wörtern bleiben lesbar).
-- Die Seite folgt dem in der Seitenleiste gewählten Themenbereich; die Suche wechselt zurück zu „Aufgaben“.
+- Die Seite folgt dem in der Seitenleiste gewählten Themenbereich (auch Matrix und Aufgaben je Rolle); die Suche wechselt zurück zu „Aufgaben“. „Drucken / PDF › Je Aufgabe“ druckt weiterhin nur die Blöcke je Aufgabe.
 
 ### 5.7 Versionen vergleichen
 
@@ -336,7 +338,7 @@ Bewusst verworfen:
 - **Hierarchische Ziele** mit eigenem Kürzel Z – ausprobiert und geparkt auf dem Zweig `ziele`.
 - **Benannte Entscheidung** (`decisionSubject`, „Worüber wird entschieden?“) – wieder entfernt; E steht allein.
 - **Rollenprofil als Seitenleiste** – ersetzt durch die Rollenseite.
-- **Confluence-Export als Matrix oder mit Rollenseiten** – ausprobiert (Matrix je Rolle, Spalten je Kürzel, Seite je Rolle); gewünscht ist eine Seite mit einem Block je Aufgabe.
+- **Confluence-Export als eigene Seite je Rolle** – ausprobiert und verworfen; stattdessen (seit Oktober 2026) wahlweise Matrix und „Aufgaben je Rolle“ als Abschnitte derselben Seite (5.6).
 
 Die Anwendung soll bewusst ein schlanker, lokaler Tabelleneditor bleiben.
 

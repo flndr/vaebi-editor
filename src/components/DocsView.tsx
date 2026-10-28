@@ -1,14 +1,22 @@
-import { CopyIcon } from 'lucide-react'
+import { ChevronDownIcon, CopyIcon } from 'lucide-react'
 import { useMemo, useRef } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { buildDocPage } from '@/features/raci/raci.docs'
+import type { DocContent } from '@/features/raci/raci.docs'
 import type { RaciDocument, RaciSection } from '@/features/raci/raci.types'
 import { toWikiMarkup } from '@/features/raci/raci.wiki'
 import { cn } from '@/lib/utils'
 import { ConfluencePreview } from './ConfluencePreview'
-import { SEGMENTED, SEGMENTED_ITEM } from './raci-styles'
+import { FILTER_TRIGGER, SEGMENTED, SEGMENTED_ITEM } from './raci-styles'
 
 export type DocsMode = 'preview' | 'markup'
 
@@ -31,6 +39,45 @@ export function DocsModeSwitch({ mode, onChange }: { mode: DocsMode; onChange: (
         Wiki-Markup
       </ToggleGroupItem>
     </ToggleGroup>
+  )
+}
+
+const CONTENT_ITEMS: { key: keyof DocContent; label: string; hint: string }[] = [
+  { key: 'matrix', label: 'Matrix', hint: 'Eine Tabelle je Themenbereich: Aufgaben als Zeilen, Rollen als Spalten' },
+  { key: 'tasks', label: 'Je Aufgabe', hint: 'Ein Block je Aufgabe: wer entscheidet, verantwortet, ausführt, berät, informiert wird' },
+  { key: 'roles', label: 'Aufgaben je Rolle', hint: 'Je Rolle eine Tabelle ihrer Aufgaben nach Kürzel' },
+]
+
+/** "Inhalt ▾" – which parts the page contains (at least one stays on). */
+export function DocsContentMenu({ content, onChange }: { content: Required<DocContent>; onChange: (content: Required<DocContent>) => void }) {
+  const chosen = CONTENT_ITEMS.filter(({ key }) => content[key])
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className={FILTER_TRIGGER} aria-label={`Inhalt: ${chosen.map((item) => item.label).join(', ')}`}>
+          <span className="truncate">Inhalt{chosen.length === 1 ? `: ${chosen[0]!.label}` : ` (${chosen.length})`}</span>
+          <ChevronDownIcon className="opacity-60" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-80">
+        <DropdownMenuLabel>Inhalt der Seite</DropdownMenuLabel>
+        {CONTENT_ITEMS.map(({ key, label, hint }) => (
+          <DropdownMenuCheckboxItem
+            key={key}
+            checked={content[key]}
+            // The last part cannot be switched off; the menu stays open to pick several.
+            disabled={content[key] && chosen.length === 1}
+            onSelect={(event) => event.preventDefault()}
+            onCheckedChange={(checked) => onChange({ ...content, [key]: checked })}
+          >
+            <span className="flex flex-col">
+              <span>{label}</span>
+              <span className="text-xs text-muted-foreground">{hint}</span>
+            </span>
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -62,14 +109,16 @@ interface DocsViewProps {
   /** The Themenbereiche in scope (all, or the selected one). */
   sections: readonly RaciSection[]
   mode: DocsMode
+  /** The parts of the page (matrix, one block per task, tasks per role). */
+  content: Required<DocContent>
 }
 
 /**
  * The documentation for Confluence as one page: a preview in the look of Confluence, or the wiki
  * markup to copy into Confluence.
  */
-export function DocsView({ doc, sections, mode }: DocsViewProps) {
-  const page = useMemo(() => buildDocPage(doc, sections), [doc, sections])
+export function DocsView({ doc, sections, mode, content }: DocsViewProps) {
+  const page = useMemo(() => buildDocPage(doc, sections, undefined, content), [doc, sections, content])
   const markup = useMemo(() => toWikiMarkup(page.blocks), [page])
   const markupRef = useRef<HTMLTextAreaElement>(null)
 
