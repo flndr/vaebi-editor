@@ -179,17 +179,21 @@ jobs:
           sudo apt-get install -y --no-install-recommends lftp > /dev/null
           # Assets first (hashed names; old ones are removed), index.html last, so a page loaded
           # during the upload never points to missing files.
-          lftp -u "$FTP_USER" --env-password -e "
-            set ftp:ssl-force true;
-            set ftp:ssl-protect-data true;
-            set ssl:verify-certificate true;
-            set cmd:fail-exit true;
-            mkdir -pf \"$FTP_PATH/assets\";
-            mkdir -pf \"$FTP_PATH/icons\";
-            mirror -R --delete --verbose=1 dist/assets \"$FTP_PATH/assets\";
-            mirror -R --verbose=1 dist/icons \"$FTP_PATH/icons\";
-            cd \"$FTP_PATH\";
-            lcd dist;
-            mput manifest.webmanifest sw.js index.html;
-            quit" "$FTP_HOST"
+          # One command per line in a script file: a multi-line -e string makes lftp skip the host.
+          cat > deploy.lftp <<EOF
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate true
+          set cmd:fail-exit true
+          open --env-password -u "$FTP_USER" "$FTP_HOST"
+          mkdir -pf "$FTP_PATH/assets"
+          mkdir -pf "$FTP_PATH/icons"
+          mirror -R --delete --verbose=1 dist/assets "$FTP_PATH/assets"
+          mirror -R --verbose=1 dist/icons "$FTP_PATH/icons"
+          cd "$FTP_PATH"
+          lcd dist
+          mput manifest.webmanifest sw.js index.html
+          quit
+          EOF
+          lftp -f deploy.lftp
           echo "Build ${GITHUB_RUN_NUMBER} liegt jetzt unter ${FTP_PATH}."
