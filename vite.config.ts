@@ -6,9 +6,14 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
+import { pwa } from './pwa.ts'
 
 const SINGLE_FILE_DIR = 'dist-single'
 const SINGLE_FILE_NAME = 'vaebi-editor.html'
+// Name of the app for the manifest of the hosted build (also in src/lib/app-name.ts and index.html).
+const APP_NAME = 'VAEBI-Editor'
+const APP_SHORT_NAME = 'VAEBI'
+const APP_DESCRIPTION = 'Editor für Verantwortungsmatrizen (V · A · E · B · I)'
 
 /** Gives the single-file build a descriptive name instead of `index.html`. */
 function renameSingleFile(): Plugin {
@@ -39,17 +44,30 @@ function inlineFavicon(): Plugin {
 }
 
 // https://vite.dev/config/
+// `vite build` (npm run build) produces the hosted build in dist/: installable as a web app (manifest,
+// service worker, see pwa.ts) from any HTTPS host, also in a subdirectory (relative paths).
 // `vite build --mode singlefile` (npm run build:single) produces one self-contained HTML file with
 // all scripts, styles, fonts and the favicon inlined; it also works when opened via file://.
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const singleFile = mode === 'singlefile'
+  const build = process.env.VAEBI_BUILD ?? ''
+  const builtAt = new Date().toISOString()
   return {
+    base: command === 'build' ? './' : '/',
     // Build number of the release (set by the GitHub workflow) and build time, shown in the menu ⋯.
     define: {
-      __APP_BUILD__: JSON.stringify(process.env.VAEBI_BUILD ?? ''),
-      __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+      __APP_BUILD__: JSON.stringify(build),
+      __APP_BUILD_DATE__: JSON.stringify(builtAt),
+      __APP_PWA__: JSON.stringify(!singleFile),
     },
-    plugins: [react(), tailwindcss(), inlineFavicon(), ...(singleFile ? [viteSingleFile(), renameSingleFile()] : [])],
+    plugins: [
+      react(),
+      tailwindcss(),
+      inlineFavicon(),
+      ...(singleFile
+        ? [viteSingleFile(), renameSingleFile()]
+        : [pwa({ name: APP_NAME, shortName: APP_SHORT_NAME, description: APP_DESCRIPTION, version: build || builtAt })]),
+    ],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, './src'),

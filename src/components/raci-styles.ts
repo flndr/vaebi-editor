@@ -29,6 +29,15 @@ export const LETTER_STYLES: Record<ResponsibilityLetter, string> = {
   I: SUBTLE,
 }
 
+/** The letters as colored text without a box (stacked rows on phones and their legend). */
+export const LETTER_TEXT_STYLES: Record<ResponsibilityLetter, string> = {
+  V: 'text-rose-700 dark:text-rose-300',
+  A: 'text-blue-700 dark:text-blue-300',
+  E: 'text-emerald-700 dark:text-emerald-300',
+  B: 'text-slate-400 dark:text-slate-500',
+  I: 'text-slate-400/80 dark:text-slate-500',
+}
+
 /** Segments of a role's distribution bar: V and A tinted like their badges, B and I grey. */
 export const INVOLVEMENT_BAR: Record<Involvement, string> = {
   V: 'bg-rose-400 dark:bg-rose-400/85',

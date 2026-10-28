@@ -19,7 +19,7 @@ None.
 
 | Rule | Location | Reason | Waiver |
 |---|---|---|---|
-| `prototype-pollution-loop` | `dist-single/vaebi-editor.html:117` | Bundled copy of valueAtPath (src/features/raci/raci.validation.ts): read-only lookup, no assignment | #2 |
+| `prototype-pollution-loop` | `dist-single/vaebi-editor.html:121` | Bundled copy of valueAtPath (src/features/raci/raci.validation.ts): read-only lookup, no assignment | #2 |
 
 ## Scan problems
 

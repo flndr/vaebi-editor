@@ -21,6 +21,7 @@ Der **VAEBI-Editor** ist ein lokaler Single-User-Editor für Verantwortungsmatri
 - dnd-kit für Drag & Drop, sonner für Hinweise (Toasts)
 - Vitest mit jsdom und Testing Library, oxlint
 - vite-plugin-singlefile für die Einzeldatei
+- Für die gehostete Variante (`npm run build`) Web-App-Manifest und Service Worker aus `pwa.ts` (eigener Vite-Plugin, keine Bibliothek); die Einzeldatei enthält beides nicht
 - Paketmanager **npm** (`package-lock.json`); Start mit `npm install` und `npm run dev`
 
 Weitere Bibliotheken nur, wenn sie einen konkreten Mehrwert bieten.
@@ -85,6 +86,7 @@ Regeln:
 - Links: Dokumenttitel, Status-Badge, Stift für die Dokumenteinstellungen, darunter „VAEBI-Editor · Alle Änderungen lokal gespeichert“ (bzw. Speicherfehler).
 - **Mitte: Umschalter „Aufgaben | Rollen | Dokumentation“.** Ab 1280 px exakt mittig, darunter zwischen Titel und Knöpfen. Ein erneuter Klick auf „Rollen“ führt von einer Rollenseite zurück zur Übersicht.
 - Rechts: Import, Export, primär „Zeile hinzufügen“ (ohne Themenbereich deaktiviert, mit Hinweis), Menü ⋯ (Dokumenteinstellungen…, Nummern neu vergeben…, Versionen vergleichen…, Drucken / PDF…, Neue leere Matrix…; als letzte Zeile „VAEBI-Editor · Build N vom TT.MM.JJJJ“ bzw. lokal „Entwicklungsstand“), Hell/Dunkel.
+- **Telefon und Tablet** (siehe 5.10): auf dem Tablet dieselbe Zeile mit Symbolknöpfen für Import und Export und dem Menü ⋯ als Seitenfenster; auf dem Telefon nur ☰ (Themenbereiche), Titel mit Status, Suche (Feld unter der Kopfzeile) und ⋯.
 - Der Browser-Tab heißt „<Titel> – VAEBI-Editor“. Der Name steht an einer Stelle (`src/lib/app-name.ts`); das Dokument selbst heißt weiterhin Verantwortungsmatrix (z. B. „Neue Verantwortungsmatrix“). Die Schlüssel im `localStorage` (`raci-editor/…`) bleiben unverändert, damit vorhandene Daten weiter geladen werden.
 
 ### 5.2 Seitenleiste
@@ -92,8 +94,8 @@ Regeln:
 - Suchfeld, „Alle Aufgaben“ und die Themenbereiche mit Symbol und Anzahl (die Zahlen folgen Suche und Filtern). Namen stehen vollständig da (mehrzeilig statt gekürzt); darunter, rechts unter der Anzahl, ⚠ mit der Zahl unvollständiger Aufgaben des Themenbereichs (unabhängig von Suche und Filtern).
 - Themenbereiche per Drag & Drop sortierbar; Menü ⋮ je Eintrag (erscheint beim Überfahren an der Stelle der Anzahl): bearbeiten, nach oben/unten, löschen (Aufgaben verschieben oder mitlöschen, mit „Rückgängig“).
 - Einklappbar zur schmalen Symbolleiste (gemerkt).
-- Unten die **Legende**: eingeklappt als Reihe der Kürzel-Badges; aufgeklappt mit Erklärungen, Zuordnungsregeln, Kombinationen und Tastenkürzeln (gemerkt).
-- Unter 768 px wird die Seitenleiste zum einblendbaren Seitenfenster (Menüknopf in der Kopfzeile).
+- Unten die **Legende** (nur am Schreibtisch; auf Telefon und Tablet im Menü ⋯): eingeklappt als Reihe der Kürzel-Badges; aufgeklappt mit Erklärungen, Zuordnungsregeln, Kombinationen und Tastenkürzeln (gemerkt).
+- Auf dem Tablet hochkant startet sie als Symbolleiste, quer offen; auf dem Telefon ist sie ein Seitenfenster (☰ in der Kopfzeile), siehe 5.10.
 
 ### 5.3 Aufgaben-Ansicht
 
@@ -118,12 +120,12 @@ Regeln:
 - **Drag & Drop** von Aufgaben am Griff, auch in andere (auch leere oder eingeklappte) Themenbereiche; eine Linie zeigt die Zielposition; per Tastatur bedienbar. Während Suche oder Filter aktiv sind, ist das Sortieren deaktiviert.
 - Leerzustände: „Noch keine Themenbereiche“ mit Einladung, „Keine Aufgaben entsprechen der Suche oder dem Filter.“ mit Zurücksetzen.
 
-**Detailbereich** (rechts, unter 1280 px als Seitenfenster). Er öffnet sich **nur bewusst**: über ▣, „Details anzeigen“ im Zeilenmenü oder Enter auf der Aufgabe – nicht durch einen Klick in die Zeile, nicht beim Anlegen einer Aufgabe und nicht beim Springen zu einer Aufgabe. Beim Duplizieren wechselt er zur Kopie, wenn er für das Original offen war.
+**Detailbereich** (rechts; auf dem Tablet als Seitenfenster von rechts, auf dem Telefon als Bogen von unten). Er öffnet sich **nur bewusst**: über ▣, „Details anzeigen“ im Zeilenmenü oder Enter auf der Aufgabe – nicht durch einen Klick in die Zeile, nicht beim Anlegen einer Aufgabe und nicht beim Springen zu einer Aufgabe. Beim Duplizieren wechselt er zur Kopie, wenn er für das Original offen war.
 - Kopf: Nummer (volle ID im Tooltip) und Status als Chips, darunter die Bezeichnung groß als Überschrift (direkt bearbeitbar) und klein der Themenbereich.
 - Warnungen, dann drei Gruppen: **Aufgabe** (Ergebnis, Beschreibung), **Einordnung** (Themenbereich – verschiebt die Aufgabe –, Status), **Verantwortung** („Entscheidet“: Rolle mit Entscheidungsbefugnis oder „Niemand“; darunter die Zuordnungen aller Rollen als umrahmte Liste mit demselben Zellmenü).
 - Unten Duplizieren und Löschen.
 
-**Aufgabe anlegen** („Zeile hinzufügen“, oben rechts und unter der Tabelle): sofort, ohne Dialog – eine Zeile „Neue Aufgabe“ am Ende des geöffneten Themenbereichs, unter „Alle Aufgaben“ am Ende des letzten (andere Ansichten wechseln zur Aufgabentabelle). Die Bezeichnung steht im Bearbeitungsmodus und ist markiert: Tippen ersetzt sie, Enter speichert, Escape behält „Neue Aufgabe“. Suche und Filter, die die Zeile verbergen würden, werden zurückgesetzt. Ergebnis und Beschreibung folgen in der Zeile oder im Detailbereich. Neue Aufgaben erhalten eine neue ID (die nächste nie vergebene Nummer des Themenbereichs), den Standardstatus und leere Zuordnungen und werden hervorgehoben (ohne den Detailbereich zu öffnen).
+**Aufgabe anlegen** („Zeile hinzufügen“, oben rechts und unter der Tabelle): sofort, ohne Dialog – eine Zeile „Neue Aufgabe“ am Ende des geöffneten Themenbereichs, unter „Alle Aufgaben“ am Ende des letzten (andere Ansichten wechseln zur Aufgabentabelle). Die Bezeichnung steht im Bearbeitungsmodus und ist markiert: Tippen ersetzt sie, Enter speichert, Escape behält „Neue Aufgabe“. Suche und Filter, die die Zeile verbergen würden, werden zurückgesetzt. Ergebnis und Beschreibung folgen in der Zeile oder im Detailbereich. Neue Aufgaben erhalten eine neue ID (die nächste nie vergebene Nummer des Themenbereichs), den Standardstatus und leere Zuordnungen und werden hervorgehoben (ohne den Detailbereich zu öffnen). Auf dem Telefon gibt es kein Textfeld in der Zeile; dort öffnet sich stattdessen der Detailbereich mit der Bezeichnung zum Benennen.
 
 ### 5.4 Rollen-Ansicht
 
@@ -180,6 +182,27 @@ Die Ansicht „Dokumentation“ erzeugt **eine Confluence-Seite** im Format **Co
 - **Neue leere Matrix** ersetzt nach Bestätigung den gesamten Inhalt.
 - Löschen von Aufgaben, Rollen und Themenbereichen fragt nach und bietet danach „Rückgängig“.
 - Bestätigungen und Fehler über Toasts; Dialoge mit klaren deutschen Texten.
+
+### 5.10 Telefon, Tablet und Installation als App
+
+Drei Layouts nach Breite (`useLayout`): **Telefon** unter 768 px, **Tablet** bis 1279 px, **Schreibtisch** ab 1280 px (unverändert, siehe oben).
+
+**Tablet:** dieselbe Oberfläche, nur dichter.
+
+- Tabelle mit Aufgabenspalte 15 rem und Rollenspalten 3,75 rem: im Spaltenkopf nur Kürzel und Verteilungsbalken, der Name im Tooltip. Sieben Rollen passen so neben die Seitenleiste.
+- Seitenleiste hochkant (unter 1024 px) als Symbolleiste, quer offen – bis der Nutzer sie umschaltet (nicht gemerkt). Ohne Legende.
+- Detailbereich, Menü ⋯ und Legende als Seitenfenster von rechts. Das Menü ⋯ enthält Import, Export, „Legende“, die Einträge des Schreibtisch-Menüs, Hell/Dunkel und den Speicherstand.
+
+**Telefon:** Bedienung mit dem Daumen, nur senkrechtes Scrollen.
+
+- Kopfzeile einzeilig: ☰ (Themenbereiche als Seitenfenster von links, mit Suchfeld, ohne Legende), Titel mit Status, Suche (Knopf; das Feld erscheint unter der Kopfzeile, Escape oder ✕ schließt es und leert die Suche) und ⋯.
+- Die Ansichten „Aufgaben | Rollen | Dokumentation“ als Leiste am unteren Rand (mit Beschriftung, Platz für die Home-Leiste des Geräts). „Zeile hinzufügen“ als schwebender Knopf „+“ rechts unten (nur in der Aufgaben-Ansicht).
+- Kopf der Karte wie oben, die Filter in einer seitlich scrollbaren Reihe.
+- **Gestapelte Zeilen statt Tabelle:** je Aufgabe ein Block – Nummer, Bezeichnung, ggf. Status-Chip, ⚠ und ▣ in der ersten Zeile; darunter je Rolle eine Zelle (40 × 44 px) mit dem Kürzel der Rolle darüber. Sieben Rollen passen in eine Reihe (390 px), weitere brechen um. Die Zellen zeigen ihre Kürzel als **farbige Buchstaben ohne Kästchen** (V rosa, A blau, E grün, B und I grau), Kombinationen als „V E“ oder „V A E“; das Zellmenü ist dasselbe wie in der Tabelle. Themenbereich-Köpfe wie in der Tabelle (Nummer, Titel, Anzahl, ⚠), klappen ein und aus, bleiben beim Scrollen oben. Kein Drag & Drop, keine Tastenkürzel; Bezeichnung, Ergebnis und Status werden im Detailbereich bearbeitet.
+- Detailbereich, Menü ⋯ und Legende als Bogen von unten (Griff oben, abgerundete Kanten). Die Legende zeigt die Kürzel wie in den Zellen (farbige Buchstaben), ohne Tastenkürzel.
+- Hinweise (Toasts) oben, damit sie die Leiste nicht verdecken.
+
+**Installation als App (PWA):** Die gehostete Variante (`npm run build`, Ordner `dist/`) bringt ein Web-App-Manifest (Name, Symbole, eigenes Fenster) und einen Service Worker mit, der den ganzen Build beim ersten Aufruf zwischenspeichert: danach läuft die App auch offline, und „Zum Startbildschirm hinzufügen“ (iOS) bzw. „App installieren“ (Android, Chrome, Edge) legt sie mit Symbol ab. Ein neuer Build wird beim nächsten Aufruf mit Netz geladen und mit einem Hinweis angekündigt. Voraussetzungen: HTTPS (oder `localhost`); der Build darf in einem Unterordner liegen (relative Pfade). Die Einzeldatei bleibt wie sie ist – ohne Manifest und Service Worker, da beides über `file://` nicht möglich ist. Die Daten liegen je Gerät und Browser im `localStorage` der Adresse; Austausch weiterhin per JSON.
 
 ## 6. Prüfung
 
@@ -244,6 +267,9 @@ src/
 │   ├── raci-styles.ts       Farben, Kürzeltexte, Kombinationen, Menüeinträge
 │   ├── raci-shortcuts.ts    Tastenkürzel für Zellen
 │   ├── cell-tooltip.ts      gemeinsamer Tooltip aller Zellen
+│   ├── StackedRows.tsx      Matrix auf dem Telefon (ein Block je Aufgabe)
+│   ├── AppMenuSheet.tsx     Menü ⋯ und Legende als Seitenfenster (Telefon, Tablet)
+│   ├── Legend.tsx           Inhalt der Legende (Seitenleiste und Seitenfenster)
 │   ├── CompareView.tsx      Versionen vergleichen
 │   ├── PrintDialog.tsx      Drucken / PDF (Matrix, je Aufgabe)
 │   ├── PrintJob.tsx         druckt Inhalte außerhalb der App, immer hell
@@ -267,8 +293,11 @@ src/
 │   ├── raci.diff.ts         Vergleich zweier Stände, Sätze für Nicht-Techniker
 │   ├── raci.versions.ts     gemerkte Exporte und Importe (localStorage)
 │   └── raci.empty.ts        leere Matrix
-├── hooks/                   Medienabfragen, Hell/Dunkel, gemerkte UI-Einstellungen
+├── hooks/                   Medienabfragen, Layout (Telefon, Tablet, Schreibtisch), Hell/Dunkel, gemerkte UI-Einstellungen
+├── lib/pwa.ts               Registrierung des Service Workers (nur gehosteter Build)
 └── test/                    Test-Setup und Testdaten
+pwa.ts                       Vite-Plugin: Manifest und Service Worker des gehosteten Builds
+public/icons/                App-Symbole für Manifest und iOS
 ```
 
 ## 12. Tests und Akzeptanzkriterien

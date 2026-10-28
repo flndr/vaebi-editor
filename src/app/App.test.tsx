@@ -1324,4 +1324,148 @@ describe('versions, comparison and printing', { timeout: 30_000 }, () => {
     await user.click(dialog.getByRole('switch', { name: 'Je Aufgabe, wie in Confluence (Hochformat)' }))
     expect(dialog.getByRole('button', { name: 'Drucken…' })).toBeDisabled()
   })
+
+  /**
+   * Narrow screens: `matchMedia` answers `min-width` queries for the given width (setup.ts makes
+   * everything match, i.e. the desktop).
+   */
+  function mockViewport(width: number) {
+    const original = window.matchMedia
+    window.matchMedia = (query: string) =>
+      ({
+        matches: /min-width:\s*(\d+)px/.test(query) ? width >= Number(/min-width:\s*(\d+)px/.exec(query)![1]) : false,
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList
+    return () => {
+      window.matchMedia = original
+    }
+  }
+  const stackedRows = () => document.querySelectorAll('[data-stacked-task]')
+
+  describe('on a phone', () => {
+    let restore: () => void
+    beforeEach(() => {
+      restore = mockViewport(390)
+    })
+    afterEach(() => restore())
+
+    it('shows the matrix as stacked rows with plain letters, the views as a bar at the bottom', () => {
+      setup()
+      expect(document.querySelector('table')).toBeNull()
+      expect(stackedRows()).toHaveLength(TOTAL)
+      // A cell shows its letters as text, the combination V + E as "V E".
+      const cell = screen.getByRole('button', { name: anchorCell('GF') })
+      expect(cell).toHaveTextContent(/^V$/)
+      const decided = TASKS.find((task) => task.decisionAuthority === 'GF' && task.assignments.GF === 'V')!
+      expect(screen.getByRole('button', { name: new RegExp(`^GF für „${decided.title}“`) })).toHaveTextContent(/^VE$/)
+      const bar = within(screen.getByRole('navigation', { name: 'Ansicht' }))
+      expect(bar.getByRole('button', { name: 'Aufgaben' })).toHaveAttribute('aria-current', 'page')
+      expect(bar.getByRole('button', { name: 'Rollen' })).toBeInTheDocument()
+      expect(bar.getByRole('button', { name: 'Dokumentation' })).toBeInTheDocument()
+      // Neither the sidebar nor the desktop header are shown.
+      expect(screen.queryByRole('complementary', { name: 'Navigation' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Import' })).toBeNull()
+    })
+
+    it('sets a cell from its menu in a stacked row', async () => {
+      const { user } = setup()
+      await chooseCell(user, anchorCell('MK'), /^A\s*Ausführung$/)
+      expect(screen.getByRole('button', { name: anchorCell('MK') })).toHaveTextContent(/^A$/)
+      expect(storedDocument().sections[0].tasks[0].assignments.MK).toBe('A')
+    })
+
+    it('adds a row with the floating button and opens its details for naming', async () => {
+      const { user } = setup()
+      const last = SAMPLE.sections.at(-1)!
+      const highest = Math.max(...last.tasks.map((task) => Number(task.id.slice(-3))))
+      const id = `${last.tasks[0]!.id.slice(0, -3)}${String(highest + 1).padStart(3, '0')}`
+      await user.click(screen.getByRole('button', { name: 'Zeile hinzufügen' }))
+      expect(stackedRows()).toHaveLength(TOTAL + 1)
+      expect(storedDocument().sections.at(-1).tasks.at(-1)).toMatchObject({ id, title: 'Neue Aufgabe' })
+      const details = within(await screen.findByRole('dialog', { name: 'Aufgabendetails' }))
+      expect(details.getByRole('textbox', { name: 'Aufgabenbezeichnung' })).toHaveValue('Neue Aufgabe')
+    })
+
+    it('opens the details as a sheet from the row', async () => {
+      const { user } = setup()
+      await user.click(screen.getByRole('button', { name: `Details zu „${TASK}“` }))
+      const details = within(await screen.findByRole('dialog', { name: 'Aufgabendetails' }))
+      expect(details.getByRole('textbox', { name: 'Aufgabenbezeichnung' })).toHaveValue(TASK)
+      expect(screen.queryByRole('complementary', { name: 'Aufgabendetails' })).toBeNull()
+    })
+
+    it('has Import, Export, the legend and the actions in the sheet ⋯, the legend not in the Themenbereiche', async () => {
+      const { user } = setup()
+      await user.click(screen.getByRole('button', { name: 'Weitere Aktionen' }))
+      const menu = within(await screen.findByRole('dialog'))
+      expect(menu.getByRole('button', { name: 'Import' })).toBeInTheDocument()
+      expect(menu.getByRole('button', { name: 'Export' })).toBeInTheDocument()
+      for (const label of ['Legende', 'Dokumenteinstellungen…', 'Nummern neu vergeben…', 'Versionen vergleichen…', 'Drucken / PDF…', 'Neue leere Matrix…']) {
+        expect(menu.getByRole('button', { name: label })).toBeInTheDocument()
+      }
+      await user.click(menu.getByRole('button', { name: 'Legende' }))
+      const legend = within(await screen.findByRole('region', { name: 'Legende' }))
+      expect(legend.getByText('Ergebnisverantwortung')).toBeInTheDocument()
+      expect(legend.getByText('Zuordnungsregeln:')).toBeInTheDocument()
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('region', { name: 'Legende' })).toBeNull())
+
+      await user.click(screen.getByRole('button', { name: 'Themenbereiche anzeigen' }))
+      const sheet = within(await screen.findByRole('dialog', { name: 'Themenbereiche' }))
+      expect(sheet.getByRole('button', { name: PLANNING })).toBeInTheDocument()
+      expect(sheet.queryByRole('region', { name: 'Legende' })).toBeNull()
+    })
+
+    it('searches from the header and switches views with the bar', async () => {
+      const { user } = setup()
+      await user.click(screen.getByRole('button', { name: 'Suchen' }))
+      const search = screen.getByRole('searchbox', { name: 'Aufgaben durchsuchen' })
+      expect(search).toHaveFocus()
+      await user.type(search, 'Barrierefreiheit')
+      await waitFor(() => expect(stackedRows()).toHaveLength(2))
+      await user.click(screen.getByRole('button', { name: 'Suche schließen' }))
+      await waitFor(() => expect(stackedRows()).toHaveLength(TOTAL))
+
+      await user.click(within(screen.getByRole('navigation', { name: 'Ansicht' })).getByRole('button', { name: 'Rollen' }))
+      expect(screen.getByRole('heading', { level: 2, name: 'Rollen' })).toBeInTheDocument()
+      expect(stackedRows()).toHaveLength(0)
+    })
+  })
+
+  describe('on a tablet', () => {
+    let restore: () => void
+    beforeEach(() => {
+      restore = mockViewport(1000)
+    })
+    afterEach(() => restore())
+
+    it('shows a denser table (role names in the tooltip only), the sidebar as a rail and the legend in the menu ⋯', async () => {
+      const { user } = setup()
+      expect(rows()).toHaveLength(TOTAL)
+      expect(screen.getByRole('columnheader', { name: 'Geschäftsführung (GF)' })).toBeInTheDocument()
+      expect(screen.queryByText('Geschäftsführung')).toBeNull()
+      // The rail: no search field, the sections as icon buttons; no legend anywhere.
+      expect(screen.queryByRole('searchbox')).toBeNull()
+      expect(screen.getByRole('button', { name: 'Seitenleiste ausklappen' })).toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: 'Legende' })).toBeNull()
+
+      await user.click(screen.getByRole('button', { name: 'Weitere Aktionen' }))
+      await user.click(await screen.findByRole('button', { name: 'Legende' }))
+      const legend = within(await screen.findByRole('region', { name: 'Legende' }))
+      expect(legend.getByText('Entscheidungsbefugnis')).toBeInTheDocument()
+    })
+
+    it('opens the details as a sheet, not next to the table', async () => {
+      const { user } = setup()
+      await user.click(row('RACI-01-001').getByRole('button', { name: `Details zu „${TASK}“` }))
+      expect(await screen.findByRole('dialog', { name: 'Aufgabendetails' })).toBeInTheDocument()
+      expect(screen.queryByRole('complementary', { name: 'Aufgabendetails' })).toBeNull()
+    })
+  })
 })

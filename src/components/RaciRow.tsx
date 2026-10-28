@@ -81,6 +81,8 @@ interface RaciRowProps extends RowCallbacks {
   dropLine: 'before' | 'after' | null
   /** Compact rows: status dot and title on one line, no Ergebnis. */
   compact: boolean
+  /** Tablets: narrower task column and cells (see RaciTable). */
+  dense?: boolean
 }
 
 
@@ -112,6 +114,7 @@ export const RaciRow = memo(function RaciRow({
   sortable,
   dropLine,
   compact,
+  dense = false,
 }: RaciRowProps) {
   const rowRef = useRef<HTMLTableRowElement>(null)
   const titleRef = useRef<HTMLTextAreaElement>(null)
@@ -193,7 +196,8 @@ export const RaciRow = memo(function RaciRow({
         onKeyDown={handleTaskKeyDown}
         className={cn(
           cellClass,
-          'sticky left-0 z-10 scroll-mt-24 scroll-mb-2 border-r pr-3 pl-2 text-left font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-inset',
+          'sticky left-0 z-10 scroll-mt-24 scroll-mb-2 border-r pl-2 text-left font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-inset',
+          dense ? 'pr-2' : 'pr-3',
           compact ? 'py-1' : 'py-2',
           highlighted && 'animate-row-flash',
           showStatus && statusStyle(statuses, task.status).stripe,
@@ -242,7 +246,7 @@ export const RaciRow = memo(function RaciRow({
               </div>
             ) : (
               // The number has its own column; status, title and Ergebnis share the second one.
-              <div className="grid min-w-0 flex-1 grid-cols-[2.5rem_minmax(0,1fr)] items-baseline">
+              <div className={cn('grid min-w-0 flex-1 items-baseline', dense ? 'grid-cols-[2.25rem_minmax(0,1fr)]' : 'grid-cols-[2.5rem_minmax(0,1fr)]')}>
                 {showStatus && (
                   <div className="col-start-2 mb-1 max-w-full">
                     <StatusMenu title={task.title} status={task.status} statuses={statuses} onChange={setStatus} />
@@ -314,10 +318,11 @@ export const RaciRow = memo(function RaciRow({
         <td
           key={role.id}
           data-col={index}
-          className={cn(cellClass, 'px-1.5 text-center', compact ? 'py-0.5' : 'py-2', highlighted && 'animate-row-flash', lineClass)}
+          className={cn(cellClass, 'text-center', dense ? 'px-0.5' : 'px-1.5', compact ? 'py-0.5' : 'py-2', highlighted && 'animate-row-flash', lineClass)}
         >
           <RaciCell
             inGrid
+            className={dense ? 'min-w-10 h-10' : undefined}
             value={task.assignments[role.id] ?? ''}
             label={`${role.id} für „${task.title}“`}
             roleLabel={`${role.name} (${role.id})`}

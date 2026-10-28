@@ -47,6 +47,7 @@ Der VAEBI-Editor hält fest, **wer bei welcher Aufgabe welche Rolle hat** – wi
 - **Rollen im Blick** – Übersicht aller Rollen mit ihrer Verteilung und eine eigene Seite je Rolle mit ihren Aufgaben.
 - **Für Confluence dokumentieren** – eine fertige Seite je Aufgabe mit „Entscheidet · Verantwortet · Führt aus · Berät · Wird informiert“, als Vorschau und als Wiki-Markup zum Kopieren.
 - **Privat und offline** – alles bleibt im Browser; Austausch und Sicherung als JSON-Datei. Hell und dunkel.
+- **Auf Telefon und Tablet** – auf dem Telefon je Aufgabe ein Block mit einer Zelle je Rolle, auf dem Tablet die dichtere Tabelle; gehostet lässt sich der Editor als App installieren und läuft dann auch offline.
 
 <table>
   <tr>
@@ -66,6 +67,10 @@ Der VAEBI-Editor hält fest, **wer bei welcher Aufgabe welche Rolle hat** – wi
 3. Eine vorhandene Matrix über **Import** laden oder mit **„Neuer Themenbereich“** und **„Rolle hinzufügen“** eine neue beginnen.
 
 **Verknüpfung unter Windows mit eigenem Symbol:** [`docs/vaebi-editor.ico`](docs/vaebi-editor.ico) herunterladen und dauerhaft ablegen, z. B. neben `vaebi-editor.html` (die Verknüpfung merkt sich den Pfad). Dann Rechtsklick auf `vaebi-editor.html` › **Verknüpfung erstellen**, Rechtsklick auf die Verknüpfung › **Eigenschaften** › **Anderes Symbol…** › **Durchsuchen…** › `vaebi-editor.ico` wählen.
+
+**Auf Telefon oder Tablet:** Die Einzeldatei lässt sich dort nicht installieren. Dafür gibt es die gehostete Variante: **`vaebi-editor-web.zip`** aus dem Release (oder `npm run build`, Ordner `dist/`) auf einen beliebigen Webserver mit HTTPS entpacken (auch in einen Unterordner). Die Adresse im Browser öffnen und **„Zum Startbildschirm hinzufügen“** (iOS, Safari) bzw. **„App installieren“** (Android, Chrome, Edge) wählen – der Editor erscheint mit eigenem Symbol und Fenster und funktioniert danach auch ohne Netz. Die Daten liegen je Gerät im Browser; Austausch per JSON wie am Schreibtisch.
+
+<p align="center"><img src="docs/screenshots/telefon.png" alt="Matrix auf dem Telefon: je Aufgabe ein Block mit einer Zelle je Rolle" width="300"></p>
 
 **Zum Ausprobieren:** das erfundene Beispiel [`beispiele/website-relaunch.json`](beispiele/website-relaunch.json) (Website-Relaunch einer Musterfirma: 7 Rollen, 6 Themenbereiche, 37 Aufgaben) herunterladen und über **Import** laden. Daraus stammen auch die Screenshots oben.
 
@@ -130,6 +135,7 @@ Der VAEBI-Editor hält fest, **wer bei welcher Aufgabe welche Rolle hat** – wi
 - **Export** – lädt den vollständigen Datenbestand (unabhängig von Suche/Filter) als `<titel>-JJJJ-MM-TT.json` herunter.
 - **Versionen vergleichen** – Menü ⋯ › „Versionen vergleichen…“. Oben „Vorher → Nachher“: der aktuelle Stand, einer der letzten 10 Exporte oder Importe (die App merkt sie sich in diesem Browser, nicht in der Datei) oder eine beliebige Datei. Darunter in einfachen Sätzen, was sich geändert hat – z. B. „Marketing führt jetzt aus (vorher: berät)“, „Entscheidet jetzt: Datenschutz (vorher: Geschäftsführung)“, „Status: Entwurf → Beschlossen“, neue und gelöschte Aufgaben, Rollen und Themenbereiche. Aufgaben werden über ihre festen Nummern zugeordnet, nach „Nummern neu vergeben…“ über ihre Bezeichnung. „Drucken“ gibt den Vergleich aus.
 - **Drucken / PDF** – Menü ⋯ › „Drucken / PDF…“: die Matrix als Tabelle (Querformat, Kopfzeile auf jeder Seite, farbige Kürzel) und/oder je Aufgabe ein Block wie auf der Confluence-Seite (Hochformat). Folgt dem gewählten Themenbereich; im Druckfenster des Browsers lässt sich „Als PDF speichern“ wählen. Gedruckt wird immer hell.
+- **Telefon und Tablet** – Unter 768 px Breite zeigt der Editor die Matrix als **gestapelte Zeilen**: je Aufgabe ein Block mit Nummer, Bezeichnung, Status und darunter einer Zelle je Rolle (Kürzel der Rolle darüber). Die Zellen zeigen V, A, E, B, I als farbige Buchstaben, Kombinationen als „V E“; Tippen öffnet dasselbe Menü wie in der Tabelle. Die Ansichten „Aufgaben | Rollen | Dokumentation“ liegen in einer Leiste am unteren Rand, „+“ rechts unten legt eine Zeile an und öffnet ihre Details zum Benennen, ☰ öffnet die Themenbereiche, die Lupe die Suche, ⋯ ein Menü mit Import, Export, Legende und allen weiteren Aktionen. Details, Menü und Legende erscheinen als Bogen von unten. Auf dem Tablet (bis 1279 px) bleibt es die Tabelle, nur dichter (Rollennamen im Tooltip); die Seitenleiste startet hochkant als Symbolleiste, Details, Menü ⋯ und Legende kommen von rechts. Ab 1280 px gilt die Darstellung wie oben beschrieben.
 - **Hell/Dunkel** – folgt standardmäßig dem Betriebssystem. Der Schalter ☾/☀ oben rechts wechselt zur jeweils anderen Darstellung und merkt sich das im Browser; wer zurück zur System-Darstellung schaltet, folgt wieder automatisch dem Betriebssystem.
 
 Beim Start werden gültige Daten aus dem `localStorage` geladen (Schlüssel `raci-editor/v1`), sonst beginnt der Editor mit einer leeren Matrix. Gespeicherte Daten mit den früheren Kürzeln werden einmalig umgestellt und sofort im neuen Format gespeichert; ein Hinweis „Kürzel auf V, A, B umgestellt“ erscheint.
@@ -209,16 +215,20 @@ npm run dev        # Entwicklungsserver, http://localhost:5173
 | `npm test` | Automatisierte Tests (Vitest) |
 | `npm run typecheck` | TypeScript-Prüfung |
 | `npm run lint` | Linting (oxlint) |
-| `npm run build` | Produktions-Build nach `dist/` |
+| `npm run build` | Gehosteter Build nach `dist/` – mit Web-App-Manifest und Service Worker, als App installierbar |
 | `npm run build:single` | Die Einzeldatei `dist-single/vaebi-editor.html` |
 | `npm run preview` | Produktions-Build lokal ausliefern |
 | `npm run scan` | Sicherheitsprüfung des Quellcodes mit Semgrep |
 | `npm run scan:dist` | Einzeldatei bauen und mit Semgrep prüfen |
 | `npm run scan:deps` | Ausgelieferte Abhängigkeiten auf bekannte Schwachstellen prüfen (`npm audit`) |
 
+**Gehosteter Build (PWA):** `npm run build` schreibt nach `dist/` zusätzlich `manifest.webmanifest`, `sw.js` und die Symbole aus `public/icons/` (erzeugt von [`pwa.ts`](pwa.ts), ohne weitere Bibliothek). Der Ordner kann auf jeden Webserver mit HTTPS, auch in einen Unterordner (relative Pfade). Der Service Worker speichert den ganzen Build beim ersten Aufruf zwischen; ein neuer Build ersetzt den alten beim nächsten Aufruf mit Netz und wird mit einem Hinweis angekündigt. Lokal ausprobieren: `npm run preview` (unter `localhost` erlaubt der Browser den Service Worker auch ohne HTTPS).
+
 **Einzeldatei:** `npm run build:single` bettet JavaScript, CSS, Schriftart und Favicon in eine HTML-Datei ein. Sie läuft ohne Server direkt im Browser (`file://`), kann per E-Mail weitergegeben oder auf einem Laufwerk abgelegt werden und lädt nichts aus dem Netz nach.
 
-**Releases:** Jeder Push auf `main` startet den Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml). Er prüft alles (Typen, Lint, Tests), baut die Einzeldatei, führt die Sicherheitsprüfung aus und veröffentlicht die Datei als neues Release „Build N“ mit den Commit-Nachrichten des Pushs. Am Release hängen außerdem die drei Prüfberichte (`semgrep-source.md`, `semgrep-dist.md`, `npm-audit.md`), die Notizen fassen sie in je einer Zeile zusammen. Meldet Semgrep offene Befunde, entsteht kein Release. Der Link [`releases/latest/download/vaebi-editor.html`](https://github.com/flndr/vaebi-editor/releases/latest/download/vaebi-editor.html) zeigt immer auf die neueste Datei.
+**Releases:** Jeder Push auf `main` startet den Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml). Er prüft alles (Typen, Lint, Tests), baut die Einzeldatei, führt die Sicherheitsprüfung aus und veröffentlicht die Datei als neues Release „Build N“ mit den Commit-Nachrichten des Pushs. Am Release hängen außerdem die drei Prüfberichte (`semgrep-source.md`, `semgrep-dist.md`, `npm-audit.md`), die Notizen fassen sie in je einer Zeile zusammen. Meldet Semgrep offene Befunde, entsteht kein Release. Der Link [`releases/latest/download/vaebi-editor.html`](https://github.com/flndr/vaebi-editor/releases/latest/download/vaebi-editor.html) zeigt immer auf die neueste Datei. Am Release hängt außerdem `vaebi-editor-web.zip`, der gehostete Build für Telefon und Tablet.
+
+**Deployment auf den Webserver:** Nach jedem veröffentlichten Release lädt der Job `deploy` den gehosteten Build per FTPS auf den eigenen Webserver – sobald im Repository die Secrets `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD` und `FTP_PATH` gesetzt sind (Settings › Secrets and variables › Actions; `FTP_PATH` darf auch eine Variable sein). `FTP_PATH` ist ein Ordner nur für die App, z. B. `/httpdocs/vaebi`: darin wird `assets/` bereinigt, `index.html`, `sw.js`, `manifest.webmanifest` und `icons/` werden ersetzt, alles andere bleibt unberührt. Der Server muss explizites FTPS (TLS) mit gültigem Zertifikat anbieten; unverschlüsseltes FTP wird abgelehnt. Ohne die Secrets meldet der Job nur „Kein Deployment“. Die Adresse der App bleibt dabei immer dieselbe – Nutzer erhalten neue Builds automatisch (siehe „Gehosteter Build“).
 
 Unter Windows funktioniert alles genauso. Die `.gitattributes` hält die Zeilenenden auch in Windows-Checkouts bei LF, damit die Tests, die Exporte Byte für Byte mit der Ausgangsdatei vergleichen, nicht an CRLF scheitern.
 
@@ -230,7 +240,8 @@ Unter Windows funktioniert alles genauso. Die `.gitattributes` hält die Zeilene
 beispiele/website-relaunch.json   Erfundenes Beispiel (zum Ausprobieren, für Tests und Screenshots)
 src/
 ├── app/                 App-Layout, Zustand (useRaciEditor), Komponententests
-├── components/          UI-Komponenten (Header, Sidebar, Tabelle, Zelle, Dialoge, Detailbereich)
+├── components/          UI-Komponenten (Header, Sidebar, Tabelle, Zelle, Dialoge, Detailbereich,
+│   │                    gestapelte Zeilen und Menü-Seitenfenster für Telefon und Tablet)
 │   └── ui/              shadcn/ui-Basiskomponenten
 ├── features/raci/       Datenmodell und Logik ohne React:
 │   ├── raci.schema.ts       Zod-Schema inkl. Eindeutigkeitsprüfungen
@@ -250,6 +261,8 @@ src/
 │   ├── raci.storage.ts      localStorage inkl. Übernahme älterer Daten
 │   └── raci.empty.ts        Leere Matrix
 └── test/fixtures.ts     Testdaten aus dem Beispiel beispiele/website-relaunch.json
+pwa.ts                   Manifest und Service Worker des gehosteten Builds (Vite-Plugin)
+public/icons/            App-Symbole für Manifest und iOS
 ```
 
 Die Spezifikation (was die Anwendung können muss) steht in [instructions.md](instructions.md), die Arbeitsregeln für KI-Agenten in [CLAUDE.md](CLAUDE.md).

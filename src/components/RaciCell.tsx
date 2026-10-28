@@ -16,7 +16,7 @@ import type { RaciCellValue } from '@/features/raci/raci.types'
 import { lazyTriggerHandlers } from './lazy-trigger'
 import { shortcutTarget } from './raci-shortcuts'
 import type { ShortcutCell } from './raci-shortcuts'
-import { CELL_OPTIONS, LETTER_STYLES, cellOptionKey, combinationOf, letterMeaning, lettersOf } from './raci-styles'
+import { CELL_OPTIONS, LETTER_STYLES, LETTER_TEXT_STYLES, cellOptionKey, combinationOf, letterMeaning, lettersOf } from './raci-styles'
 import type { CellOption, ResponsibilityLetter } from './raci-styles'
 
 /** One letter (V, A, E, B or I) as a compact badge: V, A, E tinted, B and I pale. */
@@ -32,6 +32,11 @@ export function ResponsibilityBadge({ letter, className }: { letter: Responsibil
       {letter}
     </span>
   )
+}
+
+/** One letter as colored text without a box (phone cells and their legend). */
+export function PlainLetter({ letter, className }: { letter: ResponsibilityLetter; className?: string }) {
+  return <span className={cn('text-[13px] leading-none font-bold', LETTER_TEXT_STYLES[letter], className)}>{letter}</span>
 }
 
 /** Badges of a value with or without E, e.g. "V/A" + E → V, A, E side by side. */
@@ -62,6 +67,10 @@ interface RaciCellProps {
   roleLabel?: string
   /** Part of the task table's keyboard navigation (one tab stop, arrow keys; see grid-navigation.ts). */
   inGrid?: boolean
+  /** Badges (default) or plain colored letters (stacked rows on phones, where two badges would not fit). */
+  appearance?: 'badges' | 'letters'
+  /** Extra classes of the trigger, e.g. a fixed size. */
+  className?: string
 }
 
 const triggerClass =
@@ -143,6 +152,8 @@ export const RaciCell = memo(function RaciCell({
   label,
   roleLabel,
   inGrid = false,
+  appearance = 'badges',
+  className,
 }: RaciCellProps) {
   const [active, setActive] = useState(false)
   const shortcutProps = useShortcutCell(value, onChange, onToggleDecision)
@@ -156,15 +167,15 @@ export const RaciCell = memo(function RaciCell({
       type="button"
       aria-label={accessibleName}
       data-tip={tooltipText(roleLabel ?? label, letters)}
-      className={cn(triggerClass, inGrid && GRID_SCROLL_MARGIN)}
+      className={cn(triggerClass, inGrid && GRID_SCROLL_MARGIN, className)}
       {...(inGrid && { tabIndex: -1, 'data-grid-cell': 'role' })}
       {...shortcutProps}
       {...props}
     >
       {/* Empty cells stay blank (the hover ring shows they are clickable). */}
-      {letters.map((letter) => (
-        <ResponsibilityBadge key={letter} letter={letter} />
-      ))}
+      {letters.map((letter) =>
+        appearance === 'letters' ? <PlainLetter key={letter} letter={letter} /> : <ResponsibilityBadge key={letter} letter={letter} />,
+      )}
     </button>
   )
 

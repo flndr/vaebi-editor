@@ -7,7 +7,6 @@ import {
   GripVerticalIcon,
   ArrowUpIcon,
   ChevronDownIcon,
-  KeyboardIcon,
   LayoutGridIcon,
   MoreVerticalIcon,
   PanelLeftCloseIcon,
@@ -33,8 +32,9 @@ import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePersistentFlag } from '@/hooks/use-persistent-flag'
 import { cn } from '@/lib/utils'
-import { ResponsibilityBadge, ValueBadges } from './RaciCell'
-import { ASSIGNMENT_RULES, COMBINATIONS, LETTER_TEXTS } from './raci-styles'
+import { LegendContent } from './Legend'
+import { ResponsibilityBadge } from './RaciCell'
+import { LETTER_TEXTS } from './raci-styles'
 import type { SectionOption } from './RaciRow'
 import { SectionIcon } from './SectionIcon'
 import { sortableAccessibility, useSortableSensors, verticalOnly } from './sortable'
@@ -58,6 +58,8 @@ interface SidebarProps {
   /** Desktop only: narrow icon bar instead of the full sidebar. */
   collapsed?: boolean
   onCollapsedChange?: (collapsed: boolean) => void
+  /** The legend at the bottom (desktop); phones and tablets have it in the menu ⋯. */
+  showLegend?: boolean
 }
 
 export function Sidebar({
@@ -76,6 +78,7 @@ export function Sidebar({
   onPlaceSection,
   collapsed = false,
   onCollapsedChange,
+  showLegend = true,
 }: SidebarProps) {
   const searchRef = useRef<HTMLInputElement>(null)
   const sensors = useSortableSensors()
@@ -227,14 +230,14 @@ export function Sidebar({
         </Button>
       </nav>
 
-      <div className="mt-auto">
-        <Legend />
-      </div>
+      {showLegend && (
+        <div className="mt-auto">
+          <Legend />
+        </div>
+      )}
     </div>
   )
 }
-
-const em = 'font-semibold text-foreground/85'
 
 /** Legend of the letters, collapsed to a row of badges until opened (remembered per browser). */
 function Legend() {
@@ -261,59 +264,7 @@ function Legend() {
       </button>
       {open && (
         <div id="sidebar-legend" className="border-t px-3 pt-2 pb-3">
-          <ul className="flex flex-col gap-2 text-xs">
-            {LETTER_TEXTS.map(({ letter, label, text }) => (
-              <li key={letter} className="flex items-start gap-2">
-                <span className="flex w-5 shrink-0 justify-center">
-                  <ResponsibilityBadge letter={letter} />
-                </span>
-                <span className="leading-tight">
-                  <span className="font-medium text-foreground/85">{label}</span>
-                  <span className="block text-[11px] text-muted-foreground">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 border-t pt-2 text-[11px] leading-snug text-muted-foreground">
-            <span className={em}>Zuordnungsregeln:</span>{' '}
-            {/* The letters in the text are set in bold. */}
-            {ASSIGNMENT_RULES.split(/\b([VAEBI])\b/).map((part, index) =>
-              index % 2 === 1 ? (
-                <b key={index} className={em}>
-                  {part}
-                </b>
-              ) : (
-                part
-              ),
-            )}
-          </p>
-          <h3 className="mt-3 border-t pt-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-            Kombinationen
-          </h3>
-          <ul className="mt-1.5 flex flex-col gap-2 text-xs">
-            {COMBINATIONS.map((combination) => (
-              <li key={combination.letters.join('')} className="leading-tight">
-                <span className="flex items-center gap-2">
-                  <span className="flex w-[4.25rem] shrink-0">
-                    <ValueBadges
-                      value={combination.letters.filter((letter) => letter !== 'E').join('/')}
-                      decision={combination.letters.includes('E')}
-                    />
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">{combination.text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 flex gap-1.5 border-t pt-2 text-[11px] leading-snug text-muted-foreground">
-            <KeyboardIcon className="mt-px size-3.5 shrink-0" aria-hidden />
-            <span>
-              Mauszeiger auf eine Zelle (oder mit den Pfeiltasten hin) und <Kbd>V</Kbd> <Kbd>A</Kbd> <Kbd>B</Kbd>{' '}
-              <Kbd>I</Kbd> drücken, <Kbd>V</Kbd>+<Kbd>A</Kbd> schnell nacheinander für V/A, <Kbd>-</Kbd> leert,{' '}
-              <Kbd>E</Kbd> schaltet die Entscheidungsbefugnis um. <Kbd>Enter</Kbd> öffnet das Menü der Zelle, auf
-              der Aufgabe die Details; <Kbd>F2</Kbd> benennt um.
-            </span>
-          </p>
+          <LegendContent letters="badges" keyboardHints size="sm" />
         </div>
       )}
     </section>
@@ -442,14 +393,6 @@ function NavItem({ label, count, incomplete = 0, active, onClick, icon, menu, dr
       </button>
       {menu && <div className="absolute top-1.5 right-1.5">{menu}</div>}
     </div>
-  )
-}
-
-function Kbd({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="rounded border bg-background px-1 font-sans text-[10px] font-semibold text-foreground/80">
-      {children}
-    </kbd>
   )
 }
 

@@ -94,6 +94,8 @@ interface RaciTableProps extends RowCallbacks {
   /** Drag and drop is possible (no search or filter active). */
   sortable: boolean
   onPlaceTask: (taskId: string, sectionId: string, index: number) => void
+  /** Tablets: narrower columns – role names only in the tooltip, so seven roles fit next to the sidebar. */
+  dense?: boolean
 }
 
 /**
@@ -146,6 +148,7 @@ export function RaciTable({
   onCloseDetails,
   sortable,
   onPlaceTask,
+  dense = false,
   ...callbacks
 }: RaciTableProps) {
   const columnCount = roles.length + 2
@@ -207,16 +210,16 @@ export function RaciTable({
       >
         <table data-raci-table className="w-full min-w-max border-separate border-spacing-0 text-sm">
           <colgroup>
-            <col className="w-52 sm:w-[24rem]" />
+            <col className={dense ? 'w-60' : 'w-[24rem]'} />
             {roles.map((role) => (
-              <col key={role.id} className="w-28" />
+              <col key={role.id} className={dense ? 'w-15' : 'w-28'} />
             ))}
             <col className="w-12" />
           </colgroup>
           <thead>
             <tr className="[&>th]:sticky [&>th]:top-0 [&>th]:border-b [&>th]:bg-muted [&>th]:py-2.5 [&>th]:font-semibold [&>th]:text-foreground/85">
               <th scope="col" className="left-0 z-30 border-r px-3 text-left align-bottom">
-                <div className="flex min-w-48 items-center justify-between gap-2 sm:min-w-72">
+                <div className={cn('flex items-center justify-between gap-2', dense ? 'min-w-52' : 'min-w-72')}>
                   Aufgabe
                   <span className="flex gap-0.5 font-normal">
                     {showGroupHeaders && groups.length > 0 && (
@@ -266,6 +269,7 @@ export function RaciTable({
                   <RoleHeader
                     role={role}
                     stats={roleStats[role.id]}
+                    dense={dense}
                     onShow={onShowRole}
                     isFirst={index === 0}
                     isLast={index === roles.length - 1}
@@ -326,6 +330,7 @@ export function RaciTable({
                       sortable={sortable}
                       dropLine={lineFor(task.id)}
                       compact={compact}
+                      dense={dense}
                       {...callbacks}
                     />
                   ))}
@@ -481,6 +486,7 @@ function GroupHeaderRow({
 function RoleHeader({
   role,
   stats,
+  dense,
   onShow,
   isFirst,
   isLast,
@@ -490,6 +496,7 @@ function RoleHeader({
 }: {
   role: RaciRole
   stats: RoleStats | undefined
+  dense: boolean
   onShow: (roleId: string) => void
   isFirst: boolean
   isLast: boolean
@@ -508,8 +515,10 @@ function RoleHeader({
               className="mx-auto flex max-w-full cursor-pointer flex-col items-center gap-0.5 rounded px-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <span className="text-sm font-semibold tracking-wide">{role.id}</span>
-              <span className="max-w-24 truncate text-[11px] font-normal text-muted-foreground">{role.name}</span>
-              {stats && stats.total > 0 && <RoleDistributionBar roleId={role.id} stats={stats} className="mt-1 w-16" />}
+              {!dense && <span className="max-w-24 truncate text-[11px] font-normal text-muted-foreground">{role.name}</span>}
+              {stats && stats.total > 0 && (
+                <RoleDistributionBar roleId={role.id} stats={stats} className={cn('mt-1', dense ? 'w-10' : 'w-16')} />
+              )}
             </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>

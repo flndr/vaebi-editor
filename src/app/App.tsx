@@ -1,7 +1,8 @@
-import { ChevronRightIcon } from 'lucide-react'
+import { ChevronRightIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { AppHeader } from '@/components/AppHeader'
+import { AppMenuSheet } from '@/components/AppMenuSheet'
 import { RaciTable } from '@/components/RaciTable'
 import type { SectionOption } from '@/components/RaciRow'
 import { CompareView } from '@/components/CompareView'
@@ -11,11 +12,13 @@ import { RolePage } from '@/components/RolePage'
 import { RolesView } from '@/components/RolesView'
 import { Sidebar } from '@/components/Sidebar'
 import { DocsModeSwitch, DocsView } from '@/components/DocsView'
+import { StackedRows } from '@/components/StackedRows'
 import { StatusFilter } from '@/components/StatusFilter'
 import { StructureDialogs } from '@/components/StructureDialogs'
 import type { StructureDialog } from '@/components/StructureDialogs'
 import { TaskDetailsPanel } from '@/components/TaskDetailsPanel'
 import { ValidationSummary } from '@/components/ValidationSummary'
+import { ViewTabBar } from '@/components/ViewSwitch'
 import type { MainView } from '@/components/ViewSwitch'
 import {
   AlertDialog,
@@ -27,6 +30,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -40,6 +45,7 @@ import type { RaciDocument } from '@/features/raci/raci.types'
 import { taskNumber } from '@/features/raci/raci.numbering'
 import { countIncompleteBySection, isAccountable, summarizeAccountability } from '@/features/raci/raci.validation'
 import { getDefaultTaskStatus, getTaskStatuses } from '@/features/raci/raci.workflow'
+import { useLayout } from '@/hooks/use-layout'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { usePersistentFlag } from '@/hooks/use-persistent-flag'
 import { usePersistentList } from '@/hooks/use-persistent-list'
@@ -64,6 +70,7 @@ export function App() {
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [show, setShow] = useState<TaskShowFilter>('all')
   const [statusFilter, setStatusFilter] = useState<string[]>([])
   const [decisionFilter, setDecisionFilter] = useState<string[]>([])
@@ -71,6 +78,7 @@ export function App() {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [view, setView] = useState<MainView>('tasks')
   const [printOpen, setPrintOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null)
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null)
   /** A new row whose title field takes the focus once (see RaciRow `editTitle`). */
@@ -85,9 +93,17 @@ export function App() {
   const collapsedSectionIds = useMemo(() => new Set(collapsedList), [collapsedList])
   const theme = useTheme()
   const highlightTimer = useRef<number | undefined>(undefined)
+  const searchRef = useRef<HTMLInputElement>(null)
 
-  const isWide = useMediaQuery('(min-width: 1280px)')
-  const isMedium = useMediaQuery('(min-width: 768px)')
+  // Phone (< 768 px): stacked rows, sheets from below. Tablet (< 1280 px): denser table, sheets from
+  // the right. Desktop: the panels side by side.
+  const layout = useLayout()
+  const isPhone = layout === 'phone'
+  const isDesktop = layout === 'desktop'
+  // Tablets: the sidebar is a rail in portrait and open in landscape, until the user changes it.
+  const isLandscape = useMediaQuery('(min-width: 1024px)')
+  const [railCollapsed, setRailCollapsed] = useState<boolean | null>(null)
+  const sidebarIsCollapsed = isDesktop ? sidebarCollapsed : (railCollapsed ?? !isLandscape)
 
   useEffect(() => {
     if (loadNotice === 'invalid-storage') {
@@ -107,6 +123,10 @@ export function App() {
   useEffect(() => {
     document.title = doc.title ? `${doc.title} – ${APP_NAME}` : APP_NAME
   }, [doc.title])
+
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus()
+  }, [searchOpen])
 
   const sections = useSectionOptions(doc)
   const activeSection = doc.sections.find((section) => section.id === selectedSectionId)
@@ -297,7 +317,8 @@ export function App() {
 
   /**
    * Adds a row right away – at the end of the opened Themenbereich, in "Alle Aufgaben" of the last
-   * one – and puts its title into editing, so the user only types the name.
+   * one – and puts its title into editing, so the user only types the name. Phones have no title
+   * field in the rows, so there the details open for naming the task.
    */
   const handleAddTask = () => {
     const sectionId = activeSectionId ?? doc.sections.at(-1)?.id
@@ -313,7 +334,8 @@ export function App() {
     if (activeAccountableFilter.length > 0 && !activeAccountableFilter.includes(NO_ACCOUNTABLE)) setAccountableFilter([])
     // Highlighted only; the details stay as they are (they open with the button ▣).
     flash(task.id)
-    setEditTitleTaskId(task.id)
+    if (isPhone) setSelectedTaskId(task.id)
+    else setEditTitleTaskId(task.id)
   }
   const clearEditTitle = useCallback(() => setEditTitleTaskId(null), [])
 
@@ -361,8 +383,9 @@ export function App() {
 
   const sidebar = (collapsible: boolean) => (
     <Sidebar
-      collapsed={collapsible && sidebarCollapsed}
-      onCollapsedChange={collapsible ? setSidebarCollapsed : undefined}
+      collapsed={collapsible && sidebarIsCollapsed}
+      onCollapsedChange={collapsible ? (isDesktop ? setSidebarCollapsed : setRailCollapsed) : undefined}
+      showLegend={isDesktop}
       sections={sections}
       countsBySection={filterResult.countsBySection}
       incompleteBySection={incompleteBySection}
@@ -401,6 +424,173 @@ export function App() {
     ? `${scopeTasks.length} ${scopeTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'} in „${activeSection.title}“`
     : `${scopeTasks.length} ${scopeTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'} in ${doc.sections.length} Themenbereichen`
 
+  const filters = view === 'tasks' && (scopeTasks.length > 0 || hasActiveFilters) && (
+    <ValidationSummary summary={summary} show={show} onShowChange={setShow}>
+      <StatusFilter
+        statuses={statuses}
+        options={statusOptions}
+        counts={filterResult.countsByStatus}
+        selected={activeStatusFilter}
+        onChange={setStatusFilter}
+      />
+      <RoleFilter
+        kind="accountable"
+        roles={doc.roles}
+        counts={filterResult.countsByAccountable}
+        selected={activeAccountableFilter}
+        onChange={setAccountableFilter}
+      />
+      <RoleFilter
+        kind="decision"
+        roles={doc.roles}
+        counts={filterResult.countsByDecision}
+        selected={activeDecisionFilter}
+        onChange={setDecisionFilter}
+      />
+    </ValidationSummary>
+  )
+
+  const heading =
+    view === 'compare' ? (
+      <div className="min-w-0">
+        <h2 className="text-xl font-semibold tracking-tight">Versionen vergleichen</h2>
+        <p className="text-sm text-muted-foreground">Was hat sich zwischen zwei Ständen geändert?</p>
+      </div>
+    ) : view === 'docs' ? (
+      <div className="min-w-0">
+        <h2 className="text-xl font-semibold tracking-tight">Dokumentation</h2>
+        <p className="text-sm text-muted-foreground">Confluence-Wiki-Markup · {scopeText}</p>
+      </div>
+    ) : view === 'roles' && selectedRole ? (
+      <div className="min-w-0">
+        <h2 className="flex flex-wrap items-baseline gap-x-1.5 text-xl font-semibold tracking-tight">
+          <button
+            type="button"
+            onClick={() => setSelectedRoleId(null)}
+            title="Zurück zu allen Rollen"
+            className="rounded font-medium text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            Rollen
+          </button>
+          <ChevronRightIcon aria-hidden className="size-4 self-center text-muted-foreground" />
+          <span>{selectedRole.name}</span>{' '}
+          <span className="font-mono text-base font-normal text-muted-foreground">{selectedRole.id}</span>
+        </h2>
+        <p className="text-sm text-muted-foreground">{scopeText}</p>
+      </div>
+    ) : view === 'roles' ? (
+      <div className="min-w-0">
+        <h2 className="text-xl font-semibold tracking-tight">Rollen</h2>
+        <p className="text-sm text-muted-foreground">
+          {doc.roles.length} {doc.roles.length === 1 ? 'Rolle' : 'Rollen'} · {scopeText}
+        </p>
+      </div>
+    ) : (
+      <div className="min-w-0">
+        <h2 className="text-xl font-semibold tracking-tight">{activeSection?.title ?? 'Alle Aufgaben'}</h2>
+        <p className="text-sm text-muted-foreground">
+          {hasActiveFilters
+            ? `${visibleCount} von ${scopeTasks.length} Aufgaben`
+            : `${scopeTasks.length} ${scopeTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'}`}
+          {activeSection ? '' : ` in ${doc.sections.length} Themenbereichen`}
+        </p>
+      </div>
+    )
+
+  const docsSwitch = view === 'docs' && (
+    <DocsModeSwitch mode={docsMarkup ? 'markup' : 'preview'} onChange={(mode) => setDocsMarkup(mode === 'markup')} />
+  )
+
+  const content =
+    view === 'compare' ? (
+      <CompareView current={doc} />
+    ) : view === 'docs' ? (
+      <DocsView doc={doc} sections={scopeSections} mode={docsMarkup ? 'markup' : 'preview'} />
+    ) : view === 'roles' && selectedRole && selectedRoleStats ? (
+      <RolePage
+        role={selectedRole}
+        roles={doc.roles}
+        stats={selectedRoleStats}
+        sections={scopeSections}
+        showSections={!activeSection}
+        onSelectRole={setSelectedRoleId}
+        onOpenTask={handleOpenTask}
+      />
+    ) : view === 'roles' ? (
+      <RolesView
+        roles={doc.roles}
+        sections={scopeSections}
+        stats={roleStats}
+        onSelectRole={setSelectedRoleId}
+        showSections={!activeSection}
+        onAddRole={() => openDialog({ kind: 'addRole' })}
+      />
+    ) : isPhone ? (
+      <StackedRows
+        groups={filterResult.groups}
+        roles={doc.roles}
+        statuses={statuses}
+        defaultStatus={defaultStatus}
+        showGroupHeaders={activeSectionId === null}
+        collapsedSectionIds={collapsedSectionIds}
+        onToggleSection={toggleSection}
+        canCollapse={!hasActiveFilters}
+        highlightedTaskId={highlightedTaskId}
+        hasActiveFilters={hasActiveFilters}
+        onResetFilters={resetFilters}
+        hasSections={hasSections}
+        onAddSection={() => openDialog({ kind: 'addSection' })}
+        onAddTask={handleAddTask}
+        onSelect={handleSelect}
+        onAssign={actions.setAssignment}
+        onToggleDecision={actions.toggleDecisionAuthority}
+        onSetCell={actions.setCellState}
+      />
+    ) : (
+      <RaciTable
+        groups={filterResult.groups}
+        roles={doc.roles}
+        sections={sections}
+        showGroupHeaders={activeSectionId === null}
+        selectedTaskId={selectedTaskId}
+        highlightedTaskId={highlightedTaskId}
+        editTitleTaskId={editTitleTaskId}
+        onEditTitleStarted={clearEditTitle}
+        hasActiveFilters={hasActiveFilters}
+        onResetFilters={resetFilters}
+        onSelect={handleSelect}
+        onUpdateTask={actions.updateTask}
+        onAssign={actions.setAssignment}
+        onDuplicate={handleDuplicate}
+        onDelete={handleRequestDelete}
+        onMove={handleMove}
+        onSetStatus={handleSetStatus}
+        onToggleDecision={actions.toggleDecisionAuthority}
+        onSetCell={actions.setCellState}
+        statuses={statuses}
+        defaultStatus={defaultStatus}
+        hasSections={hasSections}
+        onAddTask={handleAddTask}
+        onAddSection={() => openDialog({ kind: 'addSection' })}
+        onAddRole={() => openDialog({ kind: 'addRole' })}
+        onEditRole={(roleId) => openDialog({ kind: 'editRole', roleId })}
+        onMoveRole={actions.moveRole}
+        onDeleteRole={(roleId) => openDialog({ kind: 'deleteRole', roleId })}
+        roleStats={roleStats}
+        onShowRole={handleShowRole}
+        collapsedSectionIds={collapsedSectionIds}
+        onToggleSection={toggleSection}
+        onSetAllCollapsed={(collapsed) => setCollapsedList(collapsed ? doc.sections.map((section) => section.id) : [])}
+        canCollapse={!hasActiveFilters}
+        compact={compactRows}
+        onCompactChange={setCompactRows}
+        onCloseDetails={handleCloseDetails}
+        sortable={!hasActiveFilters}
+        onPlaceTask={actions.placeTask}
+        dense={layout === 'tablet'}
+      />
+    )
+
   return (
     <TooltipProvider delayDuration={300}>
       <div className="flex h-dvh flex-col bg-slate-100/70 text-foreground dark:bg-background">
@@ -417,195 +607,135 @@ export function App() {
           onPrint={() => setPrintOpen(true)}
           onNewDocument={() => openDialog({ kind: 'newDocument' })}
           onOpenNavigation={() => setNavigationOpen(true)}
+          onOpenMenu={() => setMenuOpen(true)}
+          onToggleSearch={() => setSearchOpen((open) => !open)}
+          searchOpen={searchOpen}
+          hasQuery={query.trim() !== ''}
           theme={theme.effective}
           onToggleTheme={theme.toggle}
           view={view}
           onViewChange={changeView}
+          layout={layout}
         />
+        {isPhone && searchOpen && (
+          <div className="relative border-b bg-card px-3 py-2">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-6 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(event) => handleQueryChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setQuery('')
+                  setSearchOpen(false)
+                }
+              }}
+              placeholder="Aufgaben durchsuchen"
+              aria-label="Aufgaben durchsuchen"
+              className="h-10 bg-background pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('')
+                setSearchOpen(false)
+              }}
+              aria-label="Suche schließen"
+              className="absolute top-1/2 right-5 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <XIcon className="size-4" />
+            </button>
+          </div>
+        )}
 
         <div className="flex min-h-0 flex-1">
-          {isMedium && (
+          {!isPhone && (
             <aside
               aria-label="Navigation"
               className={cn(
                 'shrink-0 border-r bg-sidebar transition-[width] duration-200',
-                sidebarCollapsed ? 'w-14' : 'w-72',
+                sidebarIsCollapsed ? 'w-14' : 'w-72',
               )}
             >
               {sidebar(true)}
             </aside>
           )}
 
-          <main className="flex min-w-0 flex-1 flex-col p-3 lg:p-4">
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
-              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b px-5 py-4">
-                {view === 'compare' ? (
-                  <div className="min-w-0">
-                    <h2 className="text-xl font-semibold tracking-tight">Versionen vergleichen</h2>
-                    <p className="text-sm text-muted-foreground">Was hat sich zwischen zwei Ständen geändert?</p>
-                  </div>
-                ) : view === 'docs' ? (
-                  <div className="min-w-0">
-                    <h2 className="text-xl font-semibold tracking-tight">Dokumentation</h2>
-                    <p className="text-sm text-muted-foreground">Confluence-Wiki-Markup · {scopeText}</p>
-                  </div>
-                ) : view === 'roles' && selectedRole ? (
-                  <div className="min-w-0">
-                    <h2 className="flex flex-wrap items-baseline gap-x-1.5 text-xl font-semibold tracking-tight">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedRoleId(null)}
-                        title="Zurück zu allen Rollen"
-                        className="rounded font-medium text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
-                      >
-                        Rollen
-                      </button>
-                      <ChevronRightIcon aria-hidden className="size-4 self-center text-muted-foreground" />
-                      <span>{selectedRole.name}</span>{' '}
-                      <span className="font-mono text-base font-normal text-muted-foreground">{selectedRole.id}</span>
-                    </h2>
-                    <p className="text-sm text-muted-foreground">{scopeText}</p>
-                  </div>
-                ) : view === 'roles' ? (
-                  <div className="min-w-0">
-                    <h2 className="text-xl font-semibold tracking-tight">Rollen</h2>
-                    <p className="text-sm text-muted-foreground">
-                      {doc.roles.length} {doc.roles.length === 1 ? 'Rolle' : 'Rollen'} · {scopeText}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="min-w-0">
-                    <h2 className="text-xl font-semibold tracking-tight">{activeSection?.title ?? 'Alle Aufgaben'}</h2>
-                    <p className="text-sm text-muted-foreground">
-                      {hasActiveFilters
-                        ? `${visibleCount} von ${scopeTasks.length} Aufgaben`
-                        : `${scopeTasks.length} ${scopeTasks.length === 1 ? 'Aufgabe' : 'Aufgaben'}`}
-                      {activeSection ? '' : ` in ${doc.sections.length} Themenbereichen`}
-                    </p>
-                  </div>
-                )}
-                {view === 'docs' && (
-                  <DocsModeSwitch
-                    mode={docsMarkup ? 'markup' : 'preview'}
-                    onChange={(mode) => setDocsMarkup(mode === 'markup')}
-                  />
-                )}
-                {view === 'tasks' && (scopeTasks.length > 0 || hasActiveFilters) && (
-                  <ValidationSummary
-                    summary={summary}
-                    show={show}
-                    onShowChange={setShow}
-                  >
-                    <StatusFilter
-                      statuses={statuses}
-                      options={statusOptions}
-                      counts={filterResult.countsByStatus}
-                      selected={activeStatusFilter}
-                      onChange={setStatusFilter}
-                    />
-                    <RoleFilter
-                      kind="accountable"
-                      roles={doc.roles}
-                      counts={filterResult.countsByAccountable}
-                      selected={activeAccountableFilter}
-                      onChange={setAccountableFilter}
-                    />
-                    <RoleFilter
-                      kind="decision"
-                      roles={doc.roles}
-                      counts={filterResult.countsByDecision}
-                      selected={activeDecisionFilter}
-                      onChange={setDecisionFilter}
-                    />
-                  </ValidationSummary>
-                )}
-              </div>
-              {view === 'compare' ? (
-                <CompareView current={doc} />
-              ) : view === 'docs' ? (
-                <DocsView doc={doc} sections={scopeSections} mode={docsMarkup ? 'markup' : 'preview'} />
-              ) : view === 'roles' && selectedRole && selectedRoleStats ? (
-                <RolePage
-                  role={selectedRole}
-                  roles={doc.roles}
-                  stats={selectedRoleStats}
-                  sections={scopeSections}
-                  showSections={!activeSection}
-                  onSelectRole={setSelectedRoleId}
-                  onOpenTask={handleOpenTask}
-                />
-              ) : view === 'roles' ? (
-                <RolesView
-                  roles={doc.roles}
-                  sections={scopeSections}
-                  stats={roleStats}
-                  onSelectRole={setSelectedRoleId}
-                  showSections={!activeSection}
-                  onAddRole={() => openDialog({ kind: 'addRole' })}
-                />
-              ) : (
-                <RaciTable
-                  groups={filterResult.groups}
-                  roles={doc.roles}
-                  sections={sections}
-                  showGroupHeaders={activeSectionId === null}
-                  selectedTaskId={selectedTaskId}
-                  highlightedTaskId={highlightedTaskId}
-                  editTitleTaskId={editTitleTaskId}
-                  onEditTitleStarted={clearEditTitle}
-                  hasActiveFilters={hasActiveFilters}
-                  onResetFilters={resetFilters}
-                  onSelect={handleSelect}
-                  onUpdateTask={actions.updateTask}
-                  onAssign={actions.setAssignment}
-                  onDuplicate={handleDuplicate}
-                  onDelete={handleRequestDelete}
-                  onMove={handleMove}
-                  onSetStatus={handleSetStatus}
-                  onToggleDecision={actions.toggleDecisionAuthority}
-                  onSetCell={actions.setCellState}
-                  statuses={statuses}
-                  defaultStatus={defaultStatus}
-                  hasSections={hasSections}
-                  onAddTask={handleAddTask}
-                  onAddSection={() => openDialog({ kind: 'addSection' })}
-                  onAddRole={() => openDialog({ kind: 'addRole' })}
-                  onEditRole={(roleId) => openDialog({ kind: 'editRole', roleId })}
-                  onMoveRole={actions.moveRole}
-                  onDeleteRole={(roleId) => openDialog({ kind: 'deleteRole', roleId })}
-                  roleStats={roleStats}
-                  onShowRole={handleShowRole}
-                  collapsedSectionIds={collapsedSectionIds}
-                  onToggleSection={toggleSection}
-                  onSetAllCollapsed={(collapsed) => setCollapsedList(collapsed ? doc.sections.map((section) => section.id) : [])}
-                  canCollapse={!hasActiveFilters}
-                  compact={compactRows}
-                  onCompactChange={setCompactRows}
-                  onCloseDetails={handleCloseDetails}
-                  sortable={!hasActiveFilters}
-                  onPlaceTask={actions.placeTask}
-                />
+          <main className={cn('flex min-w-0 flex-1 flex-col', !isPhone && 'p-3 lg:p-4')}>
+            <div
+              className={cn(
+                'flex min-h-0 flex-1 flex-col overflow-hidden bg-card',
+                !isPhone && 'rounded-xl border shadow-sm',
               )}
+            >
+              {isPhone ? (
+                <div className="border-b">
+                  <div className="flex items-end justify-between gap-3 px-4 pt-3 pb-2 [&_h2]:text-lg [&_p]:text-xs">
+                    {heading}
+                    {docsSwitch}
+                  </div>
+                  {/* One scrollable row of filter chips (no wrapping). */}
+                  {filters && (
+                    <div className="overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
+                      <div className="flex w-max items-center gap-1">{filters}</div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b px-5 py-4">
+                  {heading}
+                  {docsSwitch}
+                  {filters}
+                </div>
+              )}
+              {content}
             </div>
           </main>
 
-          {isWide && detailsPanel && (
+          {isDesktop && detailsPanel && (
             <aside aria-label="Aufgabendetails" className="w-96 shrink-0 border-l bg-card">
               {detailsPanel}
             </aside>
           )}
         </div>
 
-        {!isWide && (
+        {/* Phones: the views as a bar at the bottom, "Zeile hinzufügen" as a floating button. */}
+        {isPhone && (
+          <>
+            {view === 'tasks' && hasSections && (
+              <Button
+                size="icon-lg"
+                aria-label="Zeile hinzufügen"
+                onClick={handleAddTask}
+                className="fixed right-4 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 size-14 rounded-full shadow-lg"
+              >
+                <PlusIcon className="size-6" />
+              </Button>
+            )}
+            <ViewTabBar view={view} onChange={changeView} />
+          </>
+        )}
+
+        {!isDesktop && (
           <Sheet open={Boolean(selected)} onOpenChange={(open) => !open && setSelectedTaskId(null)}>
-            <SheetContent className="w-full gap-0 p-0 sm:max-w-md" showCloseButton={false} aria-describedby={undefined}>
+            <SheetContent
+              side={isPhone ? 'bottom' : 'right'}
+              className={cn(
+                'gap-0 p-0',
+                isPhone ? 'rounded-t-2xl pb-[env(safe-area-inset-bottom)] data-[side=bottom]:h-[88dvh]' : 'w-full sm:max-w-md',
+              )}
+              showCloseButton={false}
+              aria-describedby={undefined}
+            >
               <SheetTitle className="sr-only">Aufgabendetails</SheetTitle>
-              {detailsPanel}
+              {isPhone && <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30" aria-hidden />}
+              <div className="min-h-0 flex-1 overflow-y-auto">{detailsPanel}</div>
             </SheetContent>
           </Sheet>
         )}
 
-        {!isMedium && (
+        {isPhone && (
           <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
             <SheetContent side="left" className="w-80 bg-sidebar p-0" aria-describedby={undefined}>
               <SheetTitle className="sr-only">Themenbereiche</SheetTitle>
@@ -614,6 +744,23 @@ export function App() {
           </Sheet>
         )}
 
+        {!isDesktop && (
+          <AppMenuSheet
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            side={isPhone ? 'bottom' : 'right'}
+            saveState={saveState}
+            getDocument={actions.getDocument}
+            onImport={handleImport}
+            onOpenSettings={() => openDialog({ kind: 'settings' })}
+            onRenumber={() => openDialog({ kind: 'renumber' })}
+            onCompare={() => changeView('compare')}
+            onPrint={() => setPrintOpen(true)}
+            onNewDocument={() => openDialog({ kind: 'newDocument' })}
+            theme={theme.effective}
+            onToggleTheme={theme.toggle}
+          />
+        )}
 
         <PrintDialog
           open={printOpen}
@@ -651,7 +798,7 @@ export function App() {
           </AlertDialogContent>
         </AlertDialog>
 
-        <Toaster position="bottom-center" theme={theme.preference} />
+        <Toaster position={isPhone ? 'top-center' : 'bottom-center'} theme={theme.preference} />
       </div>
     </TooltipProvider>
   )

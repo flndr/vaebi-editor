@@ -10,7 +10,7 @@ npm run dev            # http://localhost:5173
 npm run typecheck      # tsc -b
 npm run lint           # oxlint
 npm test               # vitest run (jsdom)
-npm run build
+npm run build          # dist/ (gehostet, mit Manifest und Service Worker – als App installierbar)
 npm run build:single   # dist-single/vaebi-editor.html (Einzeldatei, läuft über file://)
 npm run scan           # Semgrep-Prüfung des Quellcodes → .semgrep/reports/source.md
 npm run scan:dist      # baut die Einzeldatei und prüft sie → .semgrep/reports/dist.md
@@ -34,7 +34,9 @@ npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht N
 - `src/app/useRaciEditor.ts` hält den einzigen Dokumentzustand (Aktionen, Autosave, Rückgängig). `App.tsx` steuert Ansichten (`'tasks' | 'roles' | 'docs'`, Rollenseite), Auswahl, Suche, Filter, Einklappen und Dialoge.
 - `src/components/raci-styles.ts` ist die **einzige Quelle** für Kürzelfarben, die Menüeinträge der Zelle (`CELL_OPTIONS`), Balkenfarben, Filterknopf-Stile, den Status-Chip (`STATUS_CHIP`, `statusStyle`) und das App-Symbol (`APP_ICON_FILLS` für `AppIcon`; das Favicon `src/assets/app-icon.svg` wiederholt Formen und Farben, `AppIcon.test.tsx` gleicht ab, `vite.config.ts` bettet es ein); die Texte (`LETTER_TEXTS`, `COMBINATIONS`, `ASSIGNMENT_RULES`) kommen aus `raci.letters` und werden hier weitergereicht. Keine Farben oder Texte doppelt definieren.
 - **Tabelle:** `RaciTable` → `RaciRow` → `RaciCell`. Dazu gehören `cell-tooltip.ts` (ein gemeinsamer Tooltip über `data-tip`), `lazy-trigger.ts` (Menüs erst beim ersten Öffnen laden) und `raci-shortcuts.ts`.
-- **Rollen:** `RolesView` (Übersicht), `RolePage` (Rollenseite), `RoleDistributionBar`, `ViewSwitch` (in der Kopfzeile).
+- **Rollen:** `RolesView` (Übersicht), `RolePage` (Rollenseite), `RoleDistributionBar`, `ViewSwitch` (in der Kopfzeile; `ViewTabBar` ist die Leiste am unteren Rand des Telefons).
+- **Layouts:** `useLayout()` in `src/hooks/use-layout.ts` liefert `'phone' | 'tablet' | 'desktop'` (< 768, < 1280, ab 1280 px). `App.tsx` wählt danach: Telefon `StackedRows` (ein Block je Aufgabe, `RaciCell` mit `appearance="letters"` und `className`), Bogen von unten für Details, Menü ⋯ (`AppMenuSheet`) und Legende; Tablet `RaciTable` mit `dense`, Seitenleiste als Rail (hochkant), Seitenfenster von rechts; Desktop unverändert. `AppHeader` bekommt `layout`. Die Legende (`Legend.tsx`, `LegendContent`) ist am Schreibtisch in der Seitenleiste (`showLegend`), sonst im Menü ⋯.
+- **PWA:** `pwa.ts` (Wurzel, Vite-Plugin ohne Bibliothek) erzeugt im gehosteten Build `manifest.webmanifest` und `sw.js` (Precache des ganzen Builds, Seite „network first“, alte Caches weg); `src/lib/pwa.ts` registriert den Worker nur mit `__APP_PWA__` (nicht in der Einzeldatei) und `import.meta.env.PROD`. `base: './'` im Build, damit ein Unterordner geht. Symbole in `public/icons/` (siehe „Veröffentlichung“).
 - **Dokumentation:** `DocsView` (Seitentitel, Kopieren, Vorschau oder Markup) und `ConfluencePreview` (Confluence-Aussehen; `bare` für den Druck).
 - **Vergleich und Druck:** `CompareView` (Ansicht `'compare'`, aus dem Menü ⋯, nicht im Umschalter), `PrintDialog` (Matrix/je Aufgabe) und `PrintJob`.
   - `PrintJob` rendert in einen eigenen Container neben der App, setzt für die Dauer des Drucks `data-theme="light"` und ruft `window.print()`; `index.css` blendet beim Druck alles andere aus.
@@ -72,7 +74,7 @@ npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht N
   - Der Knopf ▣ (Details) in der Aufgabenzeile erscheint nur beim Überfahren der Zeile (Touch: immer).
   - Das Menü ⋮ der Themenbereiche in der Seitenleiste liegt über der Anzahl und erscheint erst beim Überfahren, damit lange Namen ihre Breite behalten.
 - **Details nur bewusst öffnen:** ▣, „Details anzeigen“ im Zeilenmenü, Enter auf der Aufgabe. Kein Klick-Handler an der Zeile; Anlegen, Springen zu einer Aufgabe und „Anzeigen“ heben nur hervor (`flash`), statt `selectedTaskId` zu setzen. Der Nutzer öffnete die Details sonst ständig aus Versehen.
-- **„Zeile hinzufügen“ ohne Dialog:** legt sofort „Neue Aufgabe“ (`NEW_TASK_TITLE`) an – im geöffneten Themenbereich, unter „Alle Aufgaben“ im letzten – und setzt die Bezeichnung markiert in den Bearbeitungsmodus (`editTitleTaskId` → `RaciRow` `editTitle`).
+- **„Zeile hinzufügen“ ohne Dialog:** legt sofort „Neue Aufgabe“ (`NEW_TASK_TITLE`) an – im geöffneten Themenbereich, unter „Alle Aufgaben“ im letzten – und setzt die Bezeichnung markiert in den Bearbeitungsmodus (`editTitleTaskId` → `RaciRow` `editTitle`). Einzige Ausnahme: auf dem Telefon (keine Textfelder in den gestapelten Zeilen) öffnen sich stattdessen die Details der neuen Aufgabe.
 - **Dunkelmodus:** Jede Farbe braucht eine `dark:`-Variante; im Hell- und Dunkelmodus prüfen. Einzige Ausnahme: das Blatt in `ConfluencePreview` bleibt hell, weil es eine Confluence-Seite abbildet.
 - **Umschalter** (Ansichten in der Kopfzeile, „Vorschau | Wiki-Markup“, Kürzel-Reiter) sind eine segmentierte Leiste: `<ToggleGroup spacing={0} className={SEGMENTED}>` mit `SEGMENTED_ITEM` aus `raci-styles.ts` – keine einzelnen umrandeten Knöpfe.
 - **Tooltips:** `TooltipContent` ist `inline-flex`. Mehrzeiliger Inhalt gehört in ein `<div className="flex flex-col">`.
@@ -80,8 +82,9 @@ npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht N
   - keine Radix-Tooltips oder -Menüs je Zelle beim ersten Rendern,
   - Zeilen sind `memo` und brauchen stabile Callbacks (`useCallback`).
 - **UI-Einstellungen** über `usePersistentFlag` / `usePersistentList`, Schlüssel `raci-editor/ui/…`.
-- **Breakpoints:** Ab 1280 px stehen Detailbereich bzw. Rollenseite daneben, darunter erscheinen Seitenfenster. Unter 768 px wird die Seitenleiste zum Seitenfenster.
-- **`data-task-id`** steht nur an Zeilen der Aufgabentabelle; die Tests zählen darüber.
+- **Breakpoints** nur über `useLayout()` (plus `(min-width: 1024px)` für die Rail des Tablets hochkant), nicht über eigene Medienabfragen in Komponenten. Telefon: Bogen von unten (`side="bottom"`, Höhe mit `data-[side=bottom]:h-…`, sonst gewinnt das `h-auto` des Sheets), `pb-[env(safe-area-inset-bottom)]`, Toasts oben. Tablet: Seitenfenster von rechts. Desktop ab 1280 px: unverändert lassen.
+- **`data-task-id`** steht nur an Zeilen der Aufgabentabelle, `data-stacked-task` nur an Blöcken der gestapelten Zeilen; die Tests zählen darüber.
+- **Telefon-Zellen:** Buchstaben ohne Kästchen (`PlainLetter`, Farben `LETTER_TEXT_STYLES` in `raci-styles.ts`); die Legende dort ebenso. Badges bleiben Tabelle, Detailbereich und Tablet vorbehalten.
 - **Tastaturnavigation der Aufgabentabelle** (`grid-navigation.ts`): Ziele tragen `data-grid-cell` (`task`, `role`, `section`) und `tabIndex={-1}`; der Hook setzt genau eine Zelle auf `tabindex=0`. Weitere Bedienelemente in Zeilen bekommen `tabIndex={-1}` (sonst wird die Tabelle wieder zur Tab-Wüste). Pfeiltasten gehören der Navigation – Menü-Trigger öffnen nur mit Enter/Leertaste (`lazy-trigger.ts`). `RaciCell` außerhalb der Tabelle (Detailbereich) ohne `inGrid`.
 
 ## Tests
@@ -92,6 +95,7 @@ npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht N
   - Helfer `setup`, `row`, `rows`, `chooseCell`, `storedDocument`.
 
   Gibt es mehrere gleichnamige Elemente, mit `within(…)` eingrenzen (z. B. `screen.getByRole('main')`).
+- Telefon und Tablet: `mockViewport(390)` bzw. `mockViewport(1000)` in `App.test.tsx` beantwortet `min-width`-Abfragen für diese Breite (`beforeEach`/`afterEach` stellt zurück). `pwa.test.ts` (Wurzel) prüft Manifest und Service Worker als Text.
 - Radix-Untermenüs brauchen in jsdom die Tastatur.
 - Jedes neue Verhalten bekommt einen Test. Bei geänderten UI-Texten die Tests mitziehen. Erwartete Zahlen aus der Fixture berechnen, nicht schätzen.
 
@@ -135,9 +139,13 @@ Jedes Release prüft genauso (siehe „Veröffentlichung“). `scripts/security-
 - **Releases:** Jeder Push auf `main` startet `.github/workflows/release.yml`: `npm ci`, typecheck, lint, test, `build:single`, Sicherheitsprüfung (`scripts/security-reports.sh`), dann ein Release „Build N“. Es enthält `vaebi-editor.html` und die Berichte `semgrep-source.md`, `semgrep-dist.md` und `npm-audit.md`; die Notizen nennen die Commit-Nachrichten des Pushs und je Prüfung eine Zeile „Sicherheitsprüfung“. Schlägt ein Schritt fehl oder meldet Semgrep offene Befunde, gibt es kein Release; `npm audit` meldet nur.
   - Die Prüfung nutzt das private Repository `flndr/sec-scan` (Werkzeug, Regel-Snapshot, Semgrep-Version in `requirements.txt`), festgelegt auf einen Commit (`ref` im Workflow), gelesen über den Deploy-Key im Secret `SEC_SCAN_DEPLOY_KEY`. Nach neuen Regeln oder einer neuen Semgrep-Version dort pushen und `ref` nachziehen.
   - Weichen die Berichte des Laufs von `.semgrep/reports/` ab, warnt der Lauf („Semgrep-Berichte veraltet“): lokal scannen und committen.
+  - Job `deploy` (nach dem Release, nicht bei `dry_run`): baut `dist/` mit derselben Build-Nummer und lädt es per `lftp` über explizites FTPS in `FTP_PATH` (Secret oder Repository-Variable) hoch; Zugang über die Secrets `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`. Fehlen sie, nur ein Hinweis. Nur `assets/` wird dort bereinigt (`--delete`), damit ein falsch gesetzter Pfad nie eine Website löscht. Reihenfolge: Assets, Icons, dann `index.html` – kein Fenster, in dem die Seite auf fehlende Dateien zeigt.
+  - **Keine Version in der URL.** Die Adresse bleibt stabil; der Service Worker holt neue Builds, Formatänderungen laufen über `raci.migrate` (gespeicherte Daten werden beim Laden umgestellt). `localStorage` gilt je Origin, nicht je Pfad – zwei Versionen unter einem Host teilten sich die Daten.
   - Testlauf ohne Release: `gh workflow run release.yml --ref <zweig> -f dry_run=true`. Die Berichte stehen in der Zusammenfassung des Laufs und im Artefakt `security-reports` (auch bei einem gestoppten Release).
-- **Name:** „VAEBI-Editor“ steht nur in `src/lib/app-name.ts` (plus `index.html`, Einzeldateiname in `vite.config.ts`, `package.json`). Die `localStorage`-Schlüssel `raci-editor/…` nie umbenennen – sonst sind gespeicherte Daten der Nutzer weg.
+- **Name:** „VAEBI-Editor“ steht nur in `src/lib/app-name.ts` (plus `index.html`, Einzeldateiname und Manifest-Name in `vite.config.ts`, `package.json`). Die `localStorage`-Schlüssel `raci-editor/…` nie umbenennen – sonst sind gespeicherte Daten der Nutzer weg.
 - **Windows-Symbol** `docs/vaebi-editor.ico` (16–256 px) ist aus `src/assets/app-icon.svg` erzeugt: mit Chromium im hellen Farbschema je Größe als PNG gerendert (ImageMagick versteht die `oklch`-Farben nicht), dann mit `magick … vaebi-editor.ico` zusammengefügt. Bei einem geänderten App-Symbol neu erzeugen.
+- **App-Symbole** `public/icons/icon-192.png`, `icon-512.png` (transparent), `icon-maskable-512.png` (weißer Grund, Symbol auf 64 %) und `icon-180.png` (iOS, weißer Grund, 82 %) sind wie das Windows-Symbol mit Chromium aus `src/assets/app-icon.svg` gerendert. Bei einem geänderten App-Symbol neu erzeugen.
+- **Hosting** ist nicht Teil des Repositories: `dist/` auf einen beliebigen HTTPS-Host kopieren (GitHub Pages braucht für private Repositories einen bezahlten Plan).
 - **README-Bilder** liegen in `docs/screenshots/` (aufgenommen mit `beispiele/website-relaunch.json`, nie mit Nutzerdaten); bei sichtbaren Änderungen neu aufnehmen.
 
 ## Fallstricke
@@ -149,7 +157,7 @@ Jedes Release prüft genauso (siehe „Veröffentlichung“). `scripts/security-
 - **Abgeschnittene Texte:** Gekürzter Text in der Tabelle braucht `min-w-0` bzw. `grid-cols-[minmax(0,1fr)]`, sonst wird die Spalte breiter.
 - **Browserprüfung,** falls Playwright verfügbar ist (`playwright-core` mit `/usr/bin/chromium`). Prüfen:
   - mit echten Daten, hell und dunkel,
-  - schmaler als 1280 px,
+  - als Telefon (390 × 780, `isMobile`, `hasTouch`) und Tablet (820 × 1100 und 1180 × 760),
   - die Einzeldatei über `file://` ohne Netzwerkzugriffe.
 - **Bewusst verworfen:**
   - hierarchische Ziele (Zweig `ziele`),
