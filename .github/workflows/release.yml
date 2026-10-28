@@ -40,6 +40,10 @@ jobs:
       - run: npm run build:single
         env:
           VAEBI_BUILD: ${{ github.run_number }}
+      # The hosted build (installable as a web app) as a zip for any HTTPS host.
+      - run: npm run build && (cd dist && zip -qr ../vaebi-editor-web.zip .)
+        env:
+          VAEBI_BUILD: ${{ github.run_number }}
 
       # Security checks with the same tool, rules snapshot and Semgrep version as a local
       # `npm run scan`: flndr/sec-scan (private), read with the deploy key SEC_SCAN_DEPLOY_KEY.
@@ -106,6 +110,8 @@ jobs:
           {
             echo "**vaebi-editor.html** herunterladen und im Browser öffnen – keine Installation, keine Internetverbindung nötig."
             echo
+            echo "**vaebi-editor-web.zip** ist die gehostete Variante für Telefon und Tablet: auf einen Webserver mit HTTPS entpacken, dort als App installieren (siehe README)."
+            echo
             echo "### Änderungen"
             git log --no-merges --format='- %s' -n 30 "$range"
             echo
@@ -113,7 +119,7 @@ jobs:
             echo
             echo "Berichte unter „Assets“: \`semgrep-source.md\`, \`semgrep-dist.md\`, \`npm-audit.md\`."
           } > notes.md
-          files=(dist-single/vaebi-editor.html security-reports/semgrep-source.md
+          files=(dist-single/vaebi-editor.html vaebi-editor-web.zip security-reports/semgrep-source.md
                  security-reports/semgrep-dist.md security-reports/npm-audit.md)
           if gh release view "$tag" > /dev/null 2>&1; then
             # Re-run of the same build: replace the files and the notes.
@@ -126,3 +132,64 @@ jobs:
               --notes-file notes.md \
               --latest
           fi
+
+  # Uploads the hosted build (the web app for phones and tablets) to the web server after a
+  # published release – only when the secrets FTP_HOST, FTP_USER, FTP_PASSWORD and FTP_PATH are set
+  # (FTP_PATH may also be a repository variable). FTP_PATH is a folder reserved for the app (e.g. "/httpdocs/vaebi"):
+  # its "assets/" is cleaned up, everything else there stays untouched. Explicit FTPS (TLS) with
+  # certificate check; plain FTP is refused.
+  deploy:
+    needs: release
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_PATH: ${{ secrets.FTP_PATH || vars.FTP_PATH }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ] || [ -z "$FTP_PATH" ]; then
+            echo "::notice title=Kein Deployment::Die Secrets FTP_HOST, FTP_USER, FTP_PASSWORD und FTP_PATH sind nicht (vollständig) gesetzt."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        if: steps.config.outputs.configured == 'true'
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        if: steps.config.outputs.configured == 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      # The same build as the release's vaebi-editor-web.zip (same build number).
+      - run: npm ci && npm run build
+        if: steps.config.outputs.configured == 'true'
+        env:
+          VAEBI_BUILD: ${{ github.run_number }}
+
+      - name: Upload via FTPS
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          sudo apt-get install -y --no-install-recommends lftp > /dev/null
+          # Assets first (hashed names; old ones are removed), index.html last, so a page loaded
+          # during the upload never points to missing files.
+          lftp -u "$FTP_USER" --env-password -e "
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ssl:verify-certificate true;
+            set cmd:fail-exit true;
+            mkdir -pf \"$FTP_PATH/assets\";
+            mkdir -pf \"$FTP_PATH/icons\";
+            mirror -R --delete --verbose=1 dist/assets \"$FTP_PATH/assets\";
+            mirror -R --verbose=1 dist/icons \"$FTP_PATH/icons\";
+            cd \"$FTP_PATH\";
+            lcd dist;
+            mput manifest.webmanifest sw.js index.html;
+            quit" "$FTP_HOST"
+          echo "Build ${GITHUB_RUN_NUMBER} liegt jetzt unter ${FTP_PATH}."
