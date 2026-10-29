@@ -5,8 +5,13 @@
 <h1 align="center">VAEBI-Editor</h1>
 
 <p align="center">
+  <strong>VAEBI</strong> [ˈvɛːbi] ist das deutsche Gegenstück zur <strong>RACI-Matrix</strong>:<br>
+  <strong>V</strong>erantwortung · <strong>A</strong>usführung · <strong>E</strong>ntscheidung · <strong>B</strong>eratung · <strong>I</strong>nformation.
+</p>
+
+<p align="center">
   <strong>Verantwortungsmatrizen im Browser – wer verantwortet, wer führt aus, wer entscheidet, wer berät, wer wird informiert.</strong><br>
-  Eine einzige HTML-Datei: kein Server, keine Installation, keine Cloud.
+  Eine einzige HTML-Datei: kein Server, keine Installation, keine Cloud – oder als App auf Telefon und Tablet.
 </p>
 
 <p align="center">
@@ -17,10 +22,11 @@
   &nbsp;·&nbsp; <a href="#entwicklung">Entwicklung</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/aufgaben-dunkel.png">
-  <img src="docs/screenshots/aufgaben.png" alt="VAEBI-Editor: Aufgaben mit festen Nummern, Rollen als Spalten mit den Kürzeln V, A, E, B, I und der Detailbereich einer Aufgabe">
-</picture>
+<img src="docs/screenshots/aufgaben.png" alt="VAEBI-Editor im hellen Modus: Aufgaben mit festen Nummern, Rollen als Spalten mit den Kürzeln V, A, E, B, I und der Detailbereich einer Aufgabe">
+<p align="center"><sub>Hell</sub></p>
+
+<img src="docs/screenshots/aufgaben-dunkel.png" alt="VAEBI-Editor im dunklen Modus: dieselbe Matrix mit geöffnetem Detailbereich">
+<p align="center"><sub>Dunkel</sub></p>
 
 ## Worum es geht
 
