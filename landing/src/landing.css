@@ -1,0 +1,18 @@
+/*
+ * The app's styles (tokens, dark mode, Inter). The build's root is landing/, so Tailwind is told to
+ * scan the app's sources as well – the badges and controls take their classes from there.
+ */
+@import '../../src/index.css';
+@source '../';
+@source '../../src';
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -224,6 +224,8 @@ npm run dev        # Entwicklungsserver, http://localhost:5173
 | `npm run build` | Gehosteter Build nach `dist/` – mit Web-App-Manifest und Service Worker, als App installierbar |
 | `npm run build:single` | Die Einzeldatei `dist-single/vaebi-editor.html` |
 | `npm run preview` | Produktions-Build lokal ausliefern |
+| `npm run dev:landing` | Landingpage im Entwicklungsserver, http://localhost:5174 |
+| `npm run build:landing` | Landingpage nach `dist-landing/` |
 | `npm run scan` | Sicherheitsprüfung des Quellcodes mit Semgrep |
 | `npm run scan:dist` | Einzeldatei bauen und mit Semgrep prüfen |
 | `npm run scan:deps` | Ausgelieferte Abhängigkeiten auf bekannte Schwachstellen prüfen (`npm audit`) |
@@ -235,6 +237,8 @@ npm run dev        # Entwicklungsserver, http://localhost:5173
 **Releases:** Jeder Push auf `main` startet den Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml). Er prüft alles (Typen, Lint, Tests), baut die Einzeldatei, führt die Sicherheitsprüfung aus und veröffentlicht die Datei als neues Release „Build N“ mit den Commit-Nachrichten des Pushs. Am Release hängen außerdem die drei Prüfberichte (`semgrep-source.md`, `semgrep-dist.md`, `npm-audit.md`), die Notizen fassen sie in je einer Zeile zusammen. Meldet Semgrep offene Befunde, entsteht kein Release. Der Link [`releases/latest/download/vaebi-editor.html`](https://github.com/flndr/vaebi-editor/releases/latest/download/vaebi-editor.html) zeigt immer auf die neueste Datei. Am Release hängt außerdem `vaebi-editor-web.zip`, der gehostete Build für Telefon und Tablet.
 
 **Deployment auf den Webserver:** Nach jedem veröffentlichten Release lädt der Job `deploy` den gehosteten Build per FTPS auf den eigenen Webserver – sobald im Repository die Secrets `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD` und `FTP_PATH` gesetzt sind (Settings › Secrets and variables › Actions; `FTP_PATH` darf auch eine Variable sein). `FTP_PATH` ist ein Ordner nur für die App, z. B. `/httpdocs/vaebi`: darin wird `assets/` bereinigt, `index.html`, `sw.js`, `manifest.webmanifest` und `icons/` werden ersetzt, alles andere bleibt unberührt. Der Server muss explizites FTPS (TLS) mit gültigem Zertifikat anbieten; unverschlüsseltes FTP wird abgelehnt. Ohne die Secrets meldet der Job nur „Kein Deployment“. Die Adresse der App bleibt dabei immer dieselbe – Nutzer erhalten neue Builds automatisch (siehe „Gehosteter Build“).
+
+**Landingpage:** [`landing/`](landing/) ist eine eigene Seite, die den Editor vorstellt (Deutsch und Englisch, hell und dunkel, mit einem Ausschnitt des Beispiels zum Ausprobieren). Sie nutzt die Komponenten, Farben, Texte und die Prüfung der App direkt aus `src/` – nichts davon ist kopiert – und zeigt die Bildschirmfotos aus `docs/screenshots/`. `npm run build:landing` legt sie mit relativen Pfaden nach `dist-landing/`; der Ordner kann auf jeden Webserver, auch in einen Unterordner. Der Release-Workflow baut und veröffentlicht sie nicht. Die Links „Herunterladen“ und „Alle Versionen“ zeigen auf die Releases dieses Repositorys und funktionieren nur für Besucher mit Zugriff darauf.
 
 Unter Windows funktioniert alles genauso. Die `.gitattributes` hält die Zeilenenden auch in Windows-Checkouts bei LF, damit die Tests, die Exporte Byte für Byte mit der Ausgangsdatei vergleichen, nicht an CRLF scheitern.
 
@@ -267,6 +271,7 @@ src/
 │   ├── raci.storage.ts      localStorage inkl. Übernahme älterer Daten
 │   └── raci.empty.ts        Leere Matrix
 └── test/fixtures.ts     Testdaten aus dem Beispiel beispiele/website-relaunch.json
+landing/                 Landingpage (eigener Vite-Einstieg, vite.landing.config.ts)
 pwa.ts                   Manifest und Service Worker des gehosteten Builds (Vite-Plugin)
 public/icons/            App-Symbole für Manifest und iOS
 ```

@@ -12,6 +12,8 @@ npm run lint           # oxlint
 npm test               # vitest run (jsdom)
 npm run build          # dist/ (gehostet, mit Manifest und Service Worker – als App installierbar)
 npm run build:single   # dist-single/vaebi-editor.html (Einzeldatei, läuft über file://)
+npm run dev:landing    # Landingpage, http://localhost:5174
+npm run build:landing  # dist-landing/ (Landingpage)
 npm run scan           # Semgrep-Prüfung des Quellcodes → .semgrep/reports/source.md
 npm run scan:dist      # baut die Einzeldatei und prüft sie → .semgrep/reports/dist.md
 npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht Netz)
@@ -42,6 +44,7 @@ npm run scan:deps      # npm audit der ausgelieferten Abhängigkeiten (braucht N
   - `PrintJob` rendert in einen eigenen Container neben der App, setzt für die Dauer des Drucks `data-theme="light"` und ruft `window.print()`; `index.css` blendet beim Druck alles andere aus.
   - Seitenformate über benannte Seiten: `[page:matrix]` (A4 quer), `[page:portrait]`.
   - Tests ersetzen `window.print` und lesen `.print-root`.
+- **Landingpage** (`landing/`, `vite.landing.config.ts`, Wurzel `landing/`): eigene Seite, nicht Teil der App-Builds. Nutzt Komponenten, Farben und Texte direkt aus `src/` (`@`-Alias), nichts kopieren; `landing.css` bindet `src/index.css` ein und lässt Tailwind auch `src/` scannen (sonst fehlen die Farben der Kürzel). Daten nur aus `beispiele/website-relaunch.json` (`landing/src/sample.ts`), Bilder aus `docs/screenshots/`. Deutsch und Englisch (`?lang=`, `raci-editor/ui/landing-lang`), die fachlichen Texte bleiben deutsch; Hell/Dunkel teilt sich `raci-editor/ui/theme` mit der App. Anrede „Sie“. Tests in `landing/src/*.test.ts(x)` laufen mit `npm test`.
 - **Build-Nummer:** `vite.config.ts` setzt `__APP_BUILD__` aus `VAEBI_BUILD` (vom Release-Workflow) und `__APP_BUILD_DATE__`; `appVersionText()` in `src/lib/app-name.ts`.
 
 ## Daten-Invarianten (nicht brechen)
