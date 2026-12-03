@@ -1,4 +1,5 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import {
   ArrowDownIcon,
   BracesIcon,
@@ -24,8 +25,11 @@ import {
 } from 'lucide-react'
 import aufgaben from '../../docs/screenshots/aufgaben.png'
 import aufgabenDunkel from '../../docs/screenshots/aufgaben-dunkel.png'
+import dokumentationDunkel from '../../docs/screenshots/dokumentation-dunkel.png'
 import dokumentation from '../../docs/screenshots/dokumentation.png'
+import rollenDunkel from '../../docs/screenshots/rollen-dunkel.png'
 import rollen from '../../docs/screenshots/rollen.png'
+import telefonDunkel from '../../docs/screenshots/telefon-dunkel.png'
 import telefon from '../../docs/screenshots/telefon.png'
 import sampleUrl from '../../beispiele/website-relaunch.json?url'
 import { AppIcon } from '@/components/AppIcon'
@@ -33,8 +37,11 @@ import { ResponsibilityBadge } from '@/components/RaciCell'
 import {
   ASSIGNMENT_RULES,
   COMBINATIONS,
+  LETTER_EDGE,
+  LETTER_GLOW,
   LETTER_STYLES,
   LETTER_TEXTS,
+  PALE_LETTER_BOX,
   SEGMENTED,
   SEGMENTED_ITEM,
 } from '@/components/raci-styles'
@@ -51,6 +58,7 @@ import type { L, Lang } from './i18n'
 import { Playground } from './Playground'
 import { RolesCard } from './RolesCard'
 import { PLAYGROUND_START, SAMPLE, SAMPLE_TASKS } from './sample'
+import { ThemeContext, useLandingTheme } from './theme'
 
 export const GITHUB_URL = 'https://github.com/flndr/vaebi-editor'
 export const RELEASES_URL = `${GITHUB_URL}/releases`
@@ -70,18 +78,61 @@ const LETTER_GLOSS: Record<ResponsibilityLetter, string> = {
   I: 'Kept informed',
 }
 
-/** The words behind the letters (the name of the editor) and an English hint. */
-const WORDS: { letter: ResponsibilityLetter; rest: string; en: string }[] = [
-  { letter: 'V', rest: 'erantwortung', en: 'accountability' },
-  { letter: 'A', rest: 'usführung', en: 'execution' },
-  { letter: 'E', rest: 'ntscheidung', en: 'decision' },
-  { letter: 'B', rest: 'eratung', en: 'advice' },
-  { letter: 'I', rest: 'nformation', en: 'information' },
-]
+/** The words behind the letters – the name of the editor. */
+const WORDS: Record<ResponsibilityLetter, string> = {
+  V: 'Verantwortung',
+  A: 'Ausführung',
+  E: 'Entscheidung',
+  B: 'Beratung',
+  I: 'Information',
+}
 
-/** Larger badge for the letter cards and the hero word: same colours as in the table. */
-function BigLetter({ letter, className }: { letter: ResponsibilityLetter; className?: string }) {
-  return <span className={cn('grid place-items-center font-bold', LETTER_STYLES[letter], className)}>{letter}</span>
+/**
+ * The five letters under the hero: one column each, with a colored edge on top and a soft light
+ * behind the letter („Lichtkante“); one row each on phones. The texts are the editor's own.
+ */
+export function LetterBand({ lang, className }: { lang: Lang; className?: string }) {
+  return (
+    <ul
+      aria-label={lang === 'de' ? 'Die fünf Kürzel' : 'The five letters'}
+      className={cn('grid grid-cols-1 border-b max-sm:divide-y sm:grid-cols-5 sm:divide-x', className)}
+    >
+      {LETTER_TEXTS.map(({ letter, text }) => {
+        const tinted = letter === 'V' || letter === 'A' || letter === 'E'
+        return (
+          <li
+            key={letter}
+            className={cn(
+              'relative grid grid-cols-[48px_minmax(0,1fr)] items-start gap-x-3.5 bg-radial-[at_18%_0%] to-transparent to-70% px-4 pt-6 pb-5 sm:flex sm:flex-col sm:gap-3 sm:px-5 sm:pb-7',
+              LETTER_GLOW[letter],
+            )}
+          >
+            <span aria-hidden className={cn('absolute inset-x-0 top-0 h-[3px]', LETTER_EDGE[letter])} />
+            <span
+              aria-hidden
+              className={cn(
+                'grid size-10 shrink-0 place-items-center rounded-lg text-xl font-bold sm:size-12 sm:rounded-xl sm:text-2xl',
+                LETTER_STYLES[letter],
+                tinted ? 'ring-[1.5px]' : PALE_LETTER_BOX,
+              )}
+            >
+              {letter}
+            </span>
+            <div className="min-w-0">
+              <h2 lang="de" className="text-[17px] font-semibold tracking-tight">
+                <b className="font-bold">{letter}</b>
+                {WORDS[letter].slice(1)}
+              </h2>
+              <p lang="de" className="mt-1 text-[13px] leading-snug text-muted-foreground">
+                {text}
+              </p>
+              {lang === 'en' && <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground italic">{LETTER_GLOSS[letter]}</p>}
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 const NAV: { href: string; label: L }[] = [
@@ -93,7 +144,7 @@ const NAV: { href: string; label: L }[] = [
 ]
 
 function TopBar({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void }) {
-  const { effective, toggle } = useTheme()
+  const { effective, toggle } = useLandingTheme()
   return (
     <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-md backdrop-saturate-150">
       <div className={cn(CONTAINER, 'flex h-15 items-center gap-4')}>
@@ -152,7 +203,7 @@ function TopBar({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void }) 
 }
 
 /** The editor in light or dark, matching `theme`. */
-function AppShot({ theme, alt }: { theme: 'light' | 'dark'; alt: L }) {
+export function AppShot({ theme, alt }: { theme: 'light' | 'dark'; alt: L }) {
   const lang = useLang()
   return (
     <img
@@ -165,104 +216,125 @@ function AppShot({ theme, alt }: { theme: 'light' | 'dark'; alt: L }) {
   )
 }
 
+/** Eyebrow, headline, lead and the two buttons. */
+export function HeroIntro({ lang }: { lang: Lang }) {
+  return (
+    <>
+      <p className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+        <span aria-hidden className="size-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+        {lang === 'de' ? 'Verantwortungsmatrizen im Browser' : 'Responsibility matrices in the browser'}
+      </p>
+      <h1 id="hero-title" className="mt-4 text-[clamp(40px,6.2vw,72px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+        {lang === 'de' ? 'Wer macht was?' : 'Who does what?'}
+        <br />
+        <span className="text-slate-500 dark:text-slate-400">{lang === 'de' ? 'Endlich eindeutig.' : 'Finally unambiguous.'}</span>
+      </h1>
+      {/* Text and buttons side by side only from 1280 px (buttons stacked there); below that one under the other. */}
+      <div className="mt-6 grid gap-x-14 gap-y-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+        <p className="max-w-170 text-[clamp(17px,1.6vw,19px)] leading-relaxed text-pretty text-muted-foreground">
+          {lang === 'de' ? (
+            <>
+              <strong className="font-semibold text-foreground">VAEBI</strong> ist das deutsche Gegenstück zur RACI-Matrix: wer
+              verantwortet, wer führt aus, wer entscheidet, wer berät, wer wird informiert. Der Editor ist{' '}
+              <strong className="font-semibold text-foreground">eine einzige HTML-Datei</strong> – kein Server, keine Installation,
+              keine Cloud.
+      
+    </>
+        ) : (
+          <>
+            <strong className="font-semibold text-foreground">VAEBI</strong> is the German counterpart of the RACI matrix: who is
+            accountable, who carries it out, who decides, who advises, who is kept informed. The editor is{' '}
+            <strong className="font-semibold text-foreground">one single HTML file</strong> – no server, no installation, no cloud.
+          </>
+        )}
+      </p>
+      <div>
+        <div className="flex flex-wrap gap-2.5 xl:flex-col xl:items-stretch">
+          <Button asChild size="lg" className="h-11 px-5 text-[15px] max-[420px]:w-full">
+            <a href={DOWNLOAD_URL}>
+              <DownloadIcon aria-hidden />
+              {lang === 'de' ? 'vaebi-editor.html herunterladen' : 'Download vaebi-editor.html'}
+            </a>
+          </Button>
+          <Button asChild variant="outline" size="lg" className="h-11 px-5 text-[15px] max-[420px]:w-full">
+            <a href="#ausprobieren">
+              <ArrowDownIcon aria-hidden />
+              {lang === 'de' ? 'Gleich hier ausprobieren' : 'Try it right here'}
+            </a>
+          </Button>
+        </div>
+        <p className="mt-4 text-[13px] text-muted-foreground">
+          {lang === 'de' ? 'Chrome, Edge, Firefox, Safari · läuft auch offline · ' : 'Chrome, Edge, Firefox, Safari · works offline too · '}
+          <a href={RELEASES_URL} className="underline underline-offset-3 hover:text-foreground">
+            {lang === 'de' ? 'Alle Versionen' : 'All releases'}
+          </a>
+        </p>
+      </div>
+    </div>
+    </>
+  )
+}
+
+/** The editor in a browser window, the phone in front of it. */
+export function HeroDevices({ lang, className }: { lang: Lang; className?: string }) {
+  const { effective } = useLandingTheme()
+  return (
+    <div className={cn('relative pb-7 md:pb-10', className)}>
+      <BrowserFrame className="w-[88%] md:w-[86%]">
+        <AppShot
+          theme={effective}
+          alt={{
+            de: 'Der VAEBI-Editor: Aufgaben mit festen Nummern, Rollen als Spalten mit den Kürzeln V, A, E, B, I und der Detailbereich einer Aufgabe',
+            en: 'VAEBI-Editor: tasks with fixed numbers, roles as columns with the letters V, A, E, B, I and a task’s details',
+          }}
+        />
+      </BrowserFrame>
+      <PhoneFrame
+        src={effective === 'dark' ? telefonDunkel : telefon}
+        alt={lang === 'de' ? 'Matrix auf dem Telefon: je Aufgabe ein Block mit einer Zelle je Rolle' : 'The matrix on a phone: one block per task with one cell per role'}
+        className="absolute right-0 bottom-0 w-[30%] max-w-62.5 md:w-[22%]"
+      />
+    </div>
+  )
+}
+
+/** All screenshots and data come from the invented sample. */
+export function SampleNote({ lang, className }: { lang: Lang; className?: string }) {
+  return (
+    <p className={cn('flex items-start gap-2 text-[13px] text-muted-foreground', className)}>
+      <InfoIcon aria-hidden className="mt-0.5 size-3.75 shrink-0" />
+      {lang === 'de'
+        ? `Alle Bildschirmfotos und Daten auf dieser Seite zeigen das erfundene Beispiel „${SAMPLE.title}“.`
+        : `All screenshots and data on this page show the invented sample “${SAMPLE.title}”.`}
+    </p>
+  )
+}
+
+/**
+ * The letters as frosted glass over the lower part of the screenshots: from 1024 px partly, from
+ * 1280 px entirely (so all of it is glass). Like the header's glass, but clearer; in dark mode a bit
+ * denser, so the text stays readable over the light parts of the screenshots. Below 1024 px a plain
+ * list under the screenshots.
+ */
+const HERO_GLASS = cn(
+  'mt-8 lg:relative lg:z-20 lg:mx-6 lg:-mt-44 lg:overflow-hidden lg:rounded-2xl lg:border-b-0 lg:shadow-2xl lg:ring-1 lg:shadow-slate-900/15 xl:-mt-60 dark:lg:shadow-black/60',
+  'lg:bg-background/60 lg:ring-white/70 lg:backdrop-blur-md lg:backdrop-saturate-150 dark:lg:bg-background/75 dark:lg:ring-white/15',
+)
+
 function Hero({ lang }: { lang: Lang }) {
-  const { effective } = useTheme()
   return (
     <section id="top" aria-labelledby="hero-title" className="pt-10 pb-6 md:pt-16">
       <div className={CONTAINER}>
-        <div className="grid items-center gap-9 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
-          <div>
-            <p className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-              <span aria-hidden className="size-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-              {lang === 'de' ? 'Verantwortungsmatrizen im Browser' : 'Responsibility matrices in the browser'}
-            </p>
-            <h1 id="hero-title" className="mt-4 text-[clamp(40px,6.2vw,72px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
-              {lang === 'de' ? 'Wer macht was?' : 'Who does what?'}
-              <br />
-              <span className="text-muted-foreground">{lang === 'de' ? 'Endlich eindeutig.' : 'Finally unambiguous.'}</span>
-            </h1>
-            <p className="mt-5.5 max-w-160 text-[clamp(17px,1.6vw,19px)] leading-relaxed text-pretty text-muted-foreground">
-              {lang === 'de' ? (
-                <>
-                  <strong className="font-semibold text-foreground">VAEBI</strong> ist das deutsche Gegenstück zur RACI-Matrix: wer
-                  verantwortet, wer führt aus, wer entscheidet, wer berät, wer wird informiert. Der Editor ist{' '}
-                  <strong className="font-semibold text-foreground">eine einzige HTML-Datei</strong> – kein Server, keine Installation,
-                  keine Cloud.
-                </>
-              ) : (
-                <>
-                  <strong className="font-semibold text-foreground">VAEBI</strong> is the German counterpart of the RACI matrix: who is
-                  accountable, who carries it out, who decides, who advises, who is kept informed. The editor is{' '}
-                  <strong className="font-semibold text-foreground">one single HTML file</strong> – no server, no installation, no cloud.
-                </>
-              )}
-            </p>
-            <div className="mt-7.5 flex flex-wrap gap-2.5">
-              <Button asChild size="lg" className="h-11 px-5 text-[15px] max-[420px]:w-full">
-                <a href={DOWNLOAD_URL}>
-                  <DownloadIcon aria-hidden />
-                  {lang === 'de' ? 'vaebi-editor.html herunterladen' : 'Download vaebi-editor.html'}
-                </a>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="h-11 px-5 text-[15px] max-[420px]:w-full">
-                <a href="#ausprobieren">
-                  <ArrowDownIcon aria-hidden />
-                  {lang === 'de' ? 'Gleich hier ausprobieren' : 'Try it right here'}
-                </a>
-              </Button>
-            </div>
-            <p className="mt-4 text-[13px] text-muted-foreground">
-              {lang === 'de' ? 'Chrome, Edge, Firefox, Safari · läuft auch offline · ' : 'Chrome, Edge, Firefox, Safari · works offline too · '}
-              <a href={RELEASES_URL} className="underline underline-offset-3 hover:text-foreground">
-                {lang === 'de' ? 'Alle Versionen' : 'All releases'}
-              </a>
-            </p>
-          </div>
-          <ul aria-label={lang === 'de' ? 'Die fünf Kürzel' : 'The five letters'} className="grid gap-1.5 md:gap-2.5">
-            {WORDS.map(({ letter, rest, en }) => (
-              <li key={letter} className="grid grid-cols-[36px_auto] items-center gap-3 md:grid-cols-[56px_auto] md:gap-4">
-                <BigLetter
-                  letter={letter}
-                  className={cn('size-9 rounded-lg text-lg md:size-14 md:rounded-xl md:text-[28px]', (letter === 'V' || letter === 'A' || letter === 'E') && 'ring-[1.5px]')}
-                />
-                <span lang="de" className="text-base font-medium tracking-tight md:text-xl">
-                  <b className="font-bold">{letter}</b>
-                  {rest}
-                  {lang === 'en' && <small lang="en" className="block text-[12.5px] font-normal text-muted-foreground">{en}</small>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="relative mt-10 pb-7 md:mt-14 md:pb-10">
-          <BrowserFrame className="w-[88%] md:w-[86%]">
-            <AppShot
-              theme={effective}
-              alt={{
-                de: 'Der VAEBI-Editor: Aufgaben mit festen Nummern, Rollen als Spalten mit den Kürzeln V, A, E, B, I und der Detailbereich einer Aufgabe',
-                en: 'VAEBI-Editor: tasks with fixed numbers, roles as columns with the letters V, A, E, B, I and a task’s details',
-              }}
-            />
-          </BrowserFrame>
-          <PhoneFrame
-            src={telefon}
-            alt={lang === 'de' ? 'Matrix auf dem Telefon: je Aufgabe ein Block mit einer Zelle je Rolle' : 'The matrix on a phone: one block per task with one cell per role'}
-            className="absolute right-0 bottom-0 w-[30%] max-w-62.5 md:w-[22%]"
-          />
-        </div>
-        <p className="mt-4.5 flex items-start gap-2 text-[13px] text-muted-foreground">
-          <InfoIcon aria-hidden className="mt-0.5 size-3.75 shrink-0" />
-          {lang === 'de'
-            ? `Alle Bildschirmfotos und Daten auf dieser Seite zeigen das erfundene Beispiel „${SAMPLE.title}“.`
-            : `All screenshots and data on this page show the invented sample “${SAMPLE.title}”.`}
-        </p>
+        <HeroIntro lang={lang} />
+        <HeroDevices lang={lang} className="mt-10 md:mt-14 lg:pb-0" />
+        <LetterBand lang={lang} className={HERO_GLASS} />
+        <SampleNote lang={lang} className="mt-4.5" />
       </div>
     </section>
   )
 }
 
-function LettersSection({ lang, tasks, onTasks }: { lang: Lang; tasks: readonly RaciTask[]; onTasks: (tasks: RaciTask[]) => void }) {
+function LettersSection({ lang, tasks, onTasks }: { lang: Lang; tasks: readonly RaciTask[]; onTasks: Dispatch<SetStateAction<RaciTask[]>> }) {
   return (
     <section id="kuerzel" aria-labelledby="kuerzel-title" className="scroll-mt-16 pt-18 md:pt-24">
       <div className={CONTAINER}>
@@ -272,25 +344,11 @@ function LettersSection({ lang, tasks, onTasks }: { lang: Lang; tasks: readonly 
           label={{ de: 'Die Kürzel', en: 'The letters' }}
           title={{ de: 'Fünf Buchstaben. Eine Antwort je Aufgabe.', en: 'Five letters. One answer per task.' }}
           body={{
-            de: 'Rollen als Spalten, Aufgaben als Zeilen, in jeder Zelle ein Kürzel. Die Texte sind vom Fachbereich vorgegeben – so stehen sie auch in der Legende, im Druck und auf der Confluence-Seite.',
-            en: 'Roles as columns, tasks as rows, a letter in each cell. The wording below is fixed by the business side and stays German – exactly as in the legend, in print and on the Confluence page.',
+            de: 'Rollen als Spalten, Aufgaben als Zeilen, in jeder Zelle ein Kürzel – nach Regeln, die der Editor mitprüft. Die Texte der Kürzel sind vom Fachbereich vorgegeben und stehen überall gleich: in der Legende, im Druck und auf der Confluence-Seite.',
+            en: 'Roles as columns, tasks as rows, a letter in each cell – by rules the editor checks as you go. The wording of the letters is fixed by the business side and stays German everywhere: in the legend, in print and on the Confluence page.',
           }}
         />
-        <ul className="mt-10 grid grid-cols-1 gap-3 min-[421px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {LETTER_TEXTS.map(({ letter, label, text }) => (
-            <li key={letter} className={cn(CARD, 'flex flex-col gap-2.5 p-4.5')}>
-              <BigLetter letter={letter} className="size-7 self-start rounded-md text-[15px]" />
-              <h3 lang="de" className="text-[15px] font-semibold">
-                {label}
-              </h3>
-              <p lang="de" className="text-sm text-muted-foreground">
-                {text}
-              </p>
-              {lang === 'en' && <p className="text-[12.5px] text-muted-foreground italic">{LETTER_GLOSS[letter]}</p>}
-            </li>
-          ))}
-        </ul>
-        <div className={cn(CARD, 'mt-3 grid items-center gap-x-8 gap-y-4 px-5 py-4.5 md:grid-cols-2')}>
+        <div className={cn(CARD, 'mt-10 grid items-center gap-x-8 gap-y-4 px-5 py-4.5 md:grid-cols-2')}>
           <div>
             <p className="mb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               {lang === 'de' ? 'Zuordnungsregeln' : 'Assignment rules'}
@@ -334,7 +392,7 @@ function LettersSection({ lang, tasks, onTasks }: { lang: Lang; tasks: readonly 
 }
 
 function MatrixSection({ lang }: { lang: Lang }) {
-  const { effective } = useTheme()
+  const { effective } = useLandingTheme()
   return (
     <section id="matrix" aria-labelledby="matrix-title" className="pt-18 md:pt-24">
       <div className={CONTAINER}>
@@ -437,6 +495,8 @@ function RolesSection({ tasks }: { tasks: readonly RaciTask[] }) {
 }
 
 function ShareSection({ lang }: { lang: Lang }) {
+  const { effective } = useLandingTheme()
+  const dark = effective === 'dark'
   return (
     <section id="dokumentieren" aria-labelledby="doku-title" className="pt-18 md:pt-24">
       <div className={CONTAINER}>
@@ -482,12 +542,12 @@ function ShareSection({ lang }: { lang: Lang }) {
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {[
             {
-              src: dokumentation,
+              src: dark ? dokumentationDunkel : dokumentation,
               alt: { de: 'Dokumentation als Confluence-Seite in der Vorschau', en: 'Documentation as a Confluence page in the preview' },
               caption: { de: 'Dokumentation: Confluence-Seite in der Vorschau', en: 'Documentation: Confluence page preview' },
             },
             {
-              src: rollen,
+              src: dark ? rollenDunkel : rollen,
               alt: {
                 de: 'Rollenübersicht mit Kürzeln je Rolle, Verteilung und Kürzeln je Themenbereich',
                 en: 'Roles overview with letters per role, distribution and letters per section',
@@ -509,7 +569,7 @@ function ShareSection({ lang }: { lang: Lang }) {
 }
 
 function DevicesBand({ lang }: { lang: Lang }) {
-  const { effective } = useTheme()
+  const { effective } = useLandingTheme()
   // The band's own choice; switching the page's theme starts it over.
   const [choice, setChoice] = useState<{ shot: 'light' | 'dark'; page: 'light' | 'dark' } | null>(null)
   const shot = choice && choice.page === effective ? choice.shot : effective
@@ -582,7 +642,7 @@ function DevicesBand({ lang }: { lang: Lang }) {
             <AppShot theme={shot} alt={{ de: `VAEBI-Editor im ${shot === 'dark' ? 'dunklen' : 'hellen'} Modus`, en: `VAEBI-Editor in ${shot} mode` }} />
           </BrowserFrame>
           <PhoneFrame
-            src={telefon}
+            src={shot === 'dark' ? telefonDunkel : telefon}
             alt={lang === 'de' ? 'Matrix auf dem Telefon: je Aufgabe ein Block mit einer Zelle je Rolle' : 'The matrix on a phone: one block per task with one cell per role'}
             className="absolute right-0 bottom-0 w-[30%] max-w-57.5 md:right-[2%] md:w-[20%]"
           />
@@ -753,6 +813,8 @@ function Footer({ lang }: { lang: Lang }) {
 export function Landing() {
   const [lang, setLang] = useState<Lang>(initialLang)
   const [tasks, setTasks] = useState<RaciTask[]>(() => [...PLAYGROUND_START])
+  const { effective, toggle } = useTheme()
+  const theme = useMemo(() => ({ effective, toggle }), [effective, toggle])
 
   useLayoutEffect(() => {
     document.documentElement.lang = lang
@@ -766,21 +828,23 @@ export function Landing() {
 
   return (
     <LangContext.Provider value={lang}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-md focus:bg-background focus:px-3 focus:py-2">
-        {lang === 'de' ? 'Zum Inhalt' : 'Skip to content'}
-      </a>
-      <TopBar lang={lang} onLang={chooseLang} />
-      <main id="main">
-        <Hero lang={lang} />
-        <LettersSection lang={lang} tasks={tasks} onTasks={setTasks} />
-        <MatrixSection lang={lang} />
-        <RolesSection tasks={tasks} />
-        <ShareSection lang={lang} />
-        <DevicesBand lang={lang} />
-        <PrivacySection lang={lang} />
-        <StartSection lang={lang} />
-      </main>
-      <Footer lang={lang} />
+      <ThemeContext.Provider value={theme}>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-md focus:bg-background focus:px-3 focus:py-2">
+          {lang === 'de' ? 'Zum Inhalt' : 'Skip to content'}
+        </a>
+        <TopBar lang={lang} onLang={chooseLang} />
+        <main id="main">
+          <Hero lang={lang} />
+          <LettersSection lang={lang} tasks={tasks} onTasks={setTasks} />
+          <MatrixSection lang={lang} />
+          <RolesSection tasks={tasks} />
+          <ShareSection lang={lang} />
+          <DevicesBand lang={lang} />
+          <PrivacySection lang={lang} />
+          <StartSection lang={lang} />
+        </main>
+        <Footer lang={lang} />
+      </ThemeContext.Provider>
     </LangContext.Provider>
   )
 }

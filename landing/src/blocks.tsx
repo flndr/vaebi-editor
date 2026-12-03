@@ -33,11 +33,11 @@ export function PhoneFrame({ src, alt, className }: { src: string; alt: string; 
   return (
     <div
       className={cn(
-        'rounded-[22px] bg-neutral-900 p-1.25 shadow-[0_20px_50px_-20px] ring-1 shadow-slate-900/25 ring-white/10 ring-inset sm:rounded-[34px] sm:p-1.75 dark:bg-neutral-700 dark:shadow-black/70',
+        'rounded-[14px] bg-neutral-900 p-1.25 shadow-[0_20px_50px_-20px] ring-1 shadow-slate-900/25 ring-white/10 ring-inset sm:rounded-[22px] sm:p-1.75 dark:bg-neutral-700 dark:shadow-black/70',
         className,
       )}
     >
-      <img src={src} alt={alt} width={780} height={1560} loading="lazy" className="block h-auto w-full rounded-[18px] sm:rounded-[27px]" />
+      <img src={src} alt={alt} width={780} height={1560} loading="lazy" className="block h-auto w-full rounded-[10px] sm:rounded-[16px]" />
     </div>
   )
 }

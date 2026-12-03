@@ -60,6 +60,28 @@ export const APP_ICON_FILLS: Record<ResponsibilityLetter, string> = {
   I: 'fill-slate-300 dark:fill-slate-600',
 }
 
+/**
+ * Landing page, letters under the hero: a colored edge above each letter and a soft light from
+ * its top-left corner (use with `bg-radial-[…] to-transparent`). V, A and E in their colors, B and
+ * I grey – B stronger, as everywhere.
+ */
+export const LETTER_EDGE: Record<ResponsibilityLetter, string> = {
+  V: 'bg-rose-500 dark:bg-rose-400',
+  A: 'bg-blue-500 dark:bg-blue-400',
+  E: 'bg-emerald-500 dark:bg-emerald-400',
+  B: 'bg-slate-400 dark:bg-slate-500',
+  I: 'bg-slate-200 dark:bg-slate-600',
+}
+/** Landing page, letters under the hero: B and I as a pale box with a very light ring (V, A and E keep their tinted badge). */
+export const PALE_LETTER_BOX = 'bg-background/60 ring-1 ring-slate-300/60 ring-inset dark:bg-background/30 dark:ring-slate-400/25'
+export const LETTER_GLOW: Record<ResponsibilityLetter, string> = {
+  V: 'from-rose-400/25 dark:from-rose-400/20',
+  A: 'from-blue-400/25 dark:from-blue-400/20',
+  E: 'from-emerald-400/25 dark:from-emerald-400/20',
+  B: 'from-slate-400/15 dark:from-slate-400/10',
+  I: 'from-slate-300/15 dark:from-slate-400/[0.06]',
+}
+
 /** Base colors (RGB) of grid cells; the larger the share, the stronger the cell. */
 export const LETTER_HEAT_RGB: Record<ResponsibilityLetter, string> = {
   V: '244 63 94',

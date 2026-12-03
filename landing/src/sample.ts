@@ -43,6 +43,16 @@ function withPlayground(tasks: readonly RaciTask[]): RaciDocument {
 
 const PLAYGROUND_BASE = withPlayground(PLAYGROUND_START)
 
+/**
+ * Applies one of the editor's operations (`setCellState`, `setAssignment`, …) to the playground's
+ * tasks. Without effect the tasks themselves are returned.
+ */
+export function updatePlayground(tasks: RaciTask[], operation: (doc: RaciDocument) => RaciDocument): RaciTask[] {
+  const doc = withPlayground(tasks)
+  const next = operation(doc)
+  return next === doc ? tasks : next.sections[0]!.tasks
+}
+
 export interface TaskChanges {
   task: RaciTask
   sentences: string[]
