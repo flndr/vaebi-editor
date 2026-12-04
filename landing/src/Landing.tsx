@@ -58,11 +58,17 @@ import type { L, Lang } from './i18n'
 import { Playground } from './Playground'
 import { RolesCard } from './RolesCard'
 import { PLAYGROUND_START, SAMPLE, SAMPLE_TASKS } from './sample'
+import { displayUrl, site } from './site'
 import { ThemeContext, useLandingTheme } from './theme'
 
-export const GITHUB_URL = 'https://github.com/flndr/vaebi-editor'
-export const RELEASES_URL = `${GITHUB_URL}/releases`
-export const DOWNLOAD_URL = `${RELEASES_URL}/latest/download/vaebi-editor.html`
+/** The GitHub mark (lucide has no brand icons). */
+function GitHubMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
+    </svg>
+  )
+}
 
 const TITLE: L = {
   de: `${APP_NAME} – Wer macht was? Endlich eindeutig.`,
@@ -164,6 +170,12 @@ function TopBar({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void }) 
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          {/* The source code: an icon only, hidden where the bar has no room (it is in the footer as well). */}
+          <Button asChild variant="ghost" size="icon-sm" className="hidden text-muted-foreground min-[420px]:inline-flex">
+            <a href={site.sourceUrl} aria-label={lang === 'de' ? 'Quelltext auf GitHub' : 'Source code on GitHub'}>
+              <GitHubMark className="size-4.5" />
+            </a>
+          </Button>
           <ToggleGroup
             type="single"
             size="sm"
@@ -251,7 +263,7 @@ export function HeroIntro({ lang }: { lang: Lang }) {
       <div>
         <div className="flex flex-wrap gap-2.5 xl:flex-col xl:items-stretch">
           <Button asChild size="lg" className="h-11 px-5 text-[15px] max-[420px]:w-full">
-            <a href={DOWNLOAD_URL}>
+            <a href={site.downloadUrl}>
               <DownloadIcon aria-hidden />
               {lang === 'de' ? 'vaebi-editor.html herunterladen' : 'Download vaebi-editor.html'}
             </a>
@@ -265,7 +277,7 @@ export function HeroIntro({ lang }: { lang: Lang }) {
         </div>
         <p className="mt-4 text-[13px] text-muted-foreground">
           {lang === 'de' ? 'Chrome, Edge, Firefox, Safari · läuft auch offline · ' : 'Chrome, Edge, Firefox, Safari · works offline too · '}
-          <a href={RELEASES_URL} className="underline underline-offset-3 hover:text-foreground">
+          <a href={site.releasesUrl} className="underline underline-offset-3 hover:text-foreground">
             {lang === 'de' ? 'Alle Versionen' : 'All releases'}
           </a>
         </p>
@@ -760,7 +772,7 @@ function StartSection({ lang }: { lang: Lang }) {
         </ol>
         <div className="mt-7 flex flex-wrap items-center gap-2.5">
           <Button asChild size="lg" className="h-11 px-5 text-[15px] max-[420px]:w-full">
-            <a href={DOWNLOAD_URL}>
+            <a href={site.downloadUrl}>
               <DownloadIcon aria-hidden />
               {lang === 'de' ? 'vaebi-editor.html herunterladen' : 'Download vaebi-editor.html'}
             </a>
@@ -772,7 +784,7 @@ function StartSection({ lang }: { lang: Lang }) {
             </a>
           </Button>
           <Button asChild variant="ghost" className="text-muted-foreground">
-            <a href={RELEASES_URL}>{lang === 'de' ? 'Alle Versionen' : 'All releases'}</a>
+            <a href={site.releasesUrl}>{lang === 'de' ? 'Alle Versionen' : 'All releases'}</a>
           </Button>
         </div>
       </div>
@@ -780,30 +792,48 @@ function StartSection({ lang }: { lang: Lang }) {
   )
 }
 
+/** Footer with the owner: brand and "Ein Projekt von …" on the left, the links with their addresses on the right. */
 function Footer({ lang }: { lang: Lang }) {
+  const links = [
+    { label: { de: 'Quelltext', en: 'Source code' }, url: site.sourceUrl },
+    { label: { de: 'Alle Versionen', en: 'All releases' }, url: site.releasesUrl },
+    { label: { de: 'Weitere Projekte', en: 'More projects' }, url: site.portfolioUrl },
+  ]
   return (
-    <footer className="mt-28 border-t pt-9 pb-12 text-sm text-muted-foreground">
-      <div className={cn(CONTAINER, 'flex flex-wrap items-center justify-between gap-x-8 gap-y-4')}>
+    <footer className="mt-28 border-t pt-10 pb-12 text-sm text-muted-foreground">
+      <div className={cn(CONTAINER, 'flex flex-wrap items-start justify-between gap-x-12 gap-y-7')}>
         <div>
-          <a href="#top" className="flex items-center gap-2.5 font-semibold text-foreground">
+          <a href="#top" className="flex items-center gap-2.5 text-base font-semibold text-foreground">
             <AppIcon className="size-7" />
             {APP_NAME}
           </a>
-          <p className="mt-1">
-            Verantwortung · Ausführung · Entscheidung · Beratung · Information. {lang === 'de' ? 'Gesetzt in Inter.' : 'Set in Inter.'}
+          <p className="mt-2 text-[15px] text-foreground">
+            {lang === 'de' ? 'Ein Projekt von ' : 'A project by '}
+            <a href={site.portfolioUrl} className="font-medium underline decoration-border underline-offset-4 hover:decoration-current">
+              {site.name}
+            </a>
+            , {site.year}.
           </p>
+          <p className="mt-1">Verantwortung · Ausführung · Entscheidung · Beratung · Information</p>
         </div>
-        <nav aria-label="Links" className="flex flex-wrap gap-x-5 gap-y-1">
-          <a href={GITHUB_URL} className="hover:text-foreground hover:underline">
-            {lang === 'de' ? 'Quellcode auf GitHub' : 'Source on GitHub'}
-          </a>
-          <a href={RELEASES_URL} className="hover:text-foreground hover:underline">
-            Releases
-          </a>
-          <a href="#top" className="hover:text-foreground hover:underline">
-            {lang === 'de' ? 'Nach oben' : 'Back to top'}
-          </a>
-        </nav>
+        <ul aria-label="Links" className="grid gap-x-10 gap-y-2 max-sm:gap-y-3 sm:grid-cols-[auto_auto]">
+          {links.map((link) => (
+            <li key={link.url} className="contents">
+              <a href={link.url} className="group col-span-full grid grid-cols-subgrid items-baseline gap-x-10 max-sm:flex max-sm:flex-col">
+                <span className="font-semibold text-foreground underline decoration-border underline-offset-4 group-hover:decoration-current">
+                  {link.label[lang]}
+                </span>{' '}
+                <span className="break-all">{displayUrl(link.url)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={cn(CONTAINER, 'mt-8 flex flex-wrap justify-between gap-x-8 gap-y-1 text-[13px]')}>
+        <p>{lang === 'de' ? 'Gesetzt in Inter.' : 'Set in Inter.'}</p>
+        <a href="#top" className="hover:text-foreground hover:underline">
+          {lang === 'de' ? 'Nach oben' : 'Back to top'}
+        </a>
       </div>
     </footer>
   )

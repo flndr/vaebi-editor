@@ -6,6 +6,7 @@ import { computeRoleStats } from '@/features/raci/raci.roles'
 import { LANG_STORAGE_KEY } from './i18n'
 import { Landing } from './Landing'
 import { PLAYGROUND_START, SAMPLE, SAMPLE_TASKS } from './sample'
+import { displayUrl, site } from './site'
 
 const [first, second] = PLAYGROUND_START
 const fresh = PLAYGROUND_START[3]!
@@ -169,6 +170,28 @@ describe('Landing page', () => {
     })
   })
 
+  it('names the owner in the footer and links to the source code, the releases and more projects', () => {
+    setup()
+    const footer = screen.getByRole('contentinfo')
+    expect(footer).toHaveTextContent(`Ein Projekt von ${site.name}, ${site.year}.`)
+    expect(within(footer).getByRole('link', { name: site.name })).toHaveAttribute('href', site.portfolioUrl)
+    const links: [string, string][] = [
+      ['Quelltext', site.sourceUrl],
+      ['Alle Versionen', site.releasesUrl],
+      ['Weitere Projekte', site.portfolioUrl],
+    ]
+    for (const [label, url] of links) {
+      // Each link shows its address as one reads it, without https://.
+      expect(within(footer).getByRole('link', { name: `${label} ${displayUrl(url)}` })).toHaveAttribute('href', url)
+    }
+    expect(displayUrl('https://github.com/flndr/')).toBe('github.com/flndr')
+  })
+
+  it('links to the source code from the header', () => {
+    setup()
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Quelltext auf GitHub' })).toHaveAttribute('href', site.sourceUrl)
+  })
+
   it('switches to English and remembers it; the editor’s texts stay German', async () => {
     window.history.replaceState(null, '', '/')
     localStorage.setItem(LANG_STORAGE_KEY, 'de')
@@ -176,6 +199,8 @@ describe('Landing page', () => {
     await user.click(screen.getByRole('radio', { name: 'English' }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Who does what?')
     expect(document.documentElement.lang).toBe('en')
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(`A project by ${site.name}, ${site.year}.`)
+    expect(screen.getByRole('link', { name: 'Source code on GitHub' })).toBeInTheDocument()
     expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('en')
     const band = screen.getByRole('list', { name: 'The five letters' })
     expect(within(band).getByText(LETTER_TEXTS[0]!.text)).toHaveAttribute('lang', 'de')
